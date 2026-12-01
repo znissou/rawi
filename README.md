@@ -59,7 +59,7 @@ All settings are under `rawi.*`. The main ones:
 | `rawi.read.codeBlocks` | `announce` | or `skip`, `read` |
 | `rawi.speed` | `1` | 0.5 to 2 |
 | `rawi.engine` | `openrouter` | the main voice: `openrouter`, or `kokoro` on this computer |
-| `rawi.openrouter.allowPaid` | `false` | paid models are refused until you allow them |
+| `rawi.openrouter.allowPaid` | `false` | paid models are refused until you allow them in your user settings; a project's workspace settings can't |
 | `rawi.fallback` | `systemVoice` | the backup voice when the main voice fails or is slow: `systemVoice` (Windows' voice), `kokoro`, or `none` |
 | `rawi.fallbackAfter` | `3` | seconds to wait for OpenRouter before the backup voice reads; `0` means only when it fails. Kokoro is always waited for |
 | `rawi.kokoro.voice` | `af_heart` | Kokoro's voice (Heart, Read Aloud's voice) |

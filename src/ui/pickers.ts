@@ -114,7 +114,7 @@ export async function pickModel(openrouter: OpenRouter, local: LocalVoice): Prom
       `${chosen.name} is a paid model: ${cost}, charged to your OpenRouter credits. Allow paid models?`,
       { modal: true }, allow);
     if (answer !== allow) return;
-    await config.set('openrouter.allowPaid', true);
+    await config.allowPaidModels();
   }
   const modelBefore = config.model;
   await config.set('openrouter.model', chosen.id);

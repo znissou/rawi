@@ -248,7 +248,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
         if (choice === 'Set API Key') void vscode.commands.executeCommand('rawi.setApiKey');
         else if (choice === 'Choose Model') void vscode.commands.executeCommand('rawi.chooseModel');
         else if (choice === 'Choose Voice') void vscode.commands.executeCommand('rawi.chooseVoice');
-        else if (choice === 'Allow Paid Models') void config.set('openrouter.allowPaid', true);
+        else if (choice === 'Allow Paid Models') void config.allowPaidModels();
         else if (choice === 'Show Log') channel.show(true);
       });
   }

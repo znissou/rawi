@@ -424,7 +424,8 @@
           "rawi.openrouter.allowPaid": {
             "type": "boolean",
             "default": false,
-            "description": "Allow paid OpenRouter models. While off, rawi only uses free ones.",
+            "scope": "application",
+            "description": "Allow paid OpenRouter models. While off, rawi only uses free ones. Only your user settings count: a project's workspace settings can't turn this on.",
             "order": 3
           },
           "rawi.speed": {

@@ -30,8 +30,17 @@ export const config = {
   get voice(): string {
     return this.raw.get<string>('openrouter.voice', 'nadine').trim();
   },
+  /**
+   * From the user settings only: a cloned project's workspace settings must never spend the user's
+   * credit. The setting's "application" scope already makes VS Code ignore it there; reading the
+   * user value alone also holds in an editor that doesn't honour the scope.
+   */
   get allowPaid(): boolean {
-    return this.raw.get<boolean>('openrouter.allowPaid', false);
+    return this.raw.inspect<boolean>('openrouter.allowPaid')?.globalValue === true;
+  },
+  /** Turns paid models on, in the user settings: the only place the setting is read from. */
+  async allowPaidModels(): Promise<void> {
+    await this.raw.update('openrouter.allowPaid', true, vscode.ConfigurationTarget.Global);
   },
   get speed(): number {
     return clamp(this.raw.get<number>('speed', 1), 0.5, 2);

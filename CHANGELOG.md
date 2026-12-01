@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- **A project's settings can no longer turn paid models on.** `rawi.openrouter.allowPaid` only counts in your user settings. Before, a repository you cloned could set it in its `.vscode/settings.json`, with a paid model, and Rawi read your replies with that model on your OpenRouter credit. Choosing a paid model, or **Allow Paid Models**, saves the setting in your user settings.
+
 ## 0.3.3
 Fixes from a review of the whole project.
 - **Free models that list no voices work,** such as Fish Audio S2.1 Pro Free. Rawi used to send them the last voice chosen, which they refuse.
