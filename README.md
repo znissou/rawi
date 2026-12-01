@@ -8,8 +8,8 @@ It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several a
 
 ## What it does
 - **Reads each reply when Claude finishes a turn:** only the final answer, the text after Claude's last tool call.
-- **Or only when you ask:** use the ▶ button in the status bar, click a reply in the **Replies** list (Rawi icon in the activity bar), or press `Ctrl+Alt+P`.
-- **One voice across VS Code windows.** The status-bar button shows the auto-read mode ("Rawi: auto", "Rawi: when away", "Rawi: manual") and what any window is reading ("Rawi 2/4 · other window"). Its controls and keys work on that reading, and a reading you ask for takes over from another window's.
+- **Or only when you ask:** use the ▶ button in the status bar, click a reply in the **Replies** list (Rawi icon in the activity bar), or run **Rawi: Read Last Reply**, on a key of your choice.
+- **One voice across VS Code windows.** The status-bar button shows the auto-read mode ("Rawi: auto", "Rawi: when away", "Rawi: manual") and what any window is reading ("Rawi 2/4 · other window"). Its controls work on that reading, and a reading you ask for takes over from another window's.
 - **Reads for the ear.**
   - Code blocks are announced ("TypeScript code, 12 lines"), not read out.
   - File paths become file names ("player.ts, line 42").
@@ -34,14 +34,16 @@ It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several a
 Use **Rawi: Choose Model…** to switch between Kokoro and OpenRouter's speech models (free ones first; Kokoro stays in the list when you're offline), and **Rawi: Choose Voice…** to hear each voice as you move through the list.
 
 ## Controls
-| | Keys (macOS) | Also |
+| | Command | Also |
 |---|---|---|
-| Read last reply | `Ctrl+Alt+P` (`Ctrl+Cmd+P`) | the status bar when idle |
-| Pause / resume | `Ctrl+Alt+,` (`Ctrl+Cmd+,`) | the status bar while reading |
-| Stop | `Ctrl+Alt+.` (`Ctrl+Cmd+.`) | |
-| Skip forward / back | `Ctrl+Alt+/`, `Ctrl+Alt+B` | |
+| Read last reply | **Rawi: Read Last Reply** | the status bar when idle, or ▶ on a reply in the Replies list |
+| Pause / resume | **Rawi: Pause or Resume** | the status bar while reading |
+| Stop | **Rawi: Stop** | |
+| Skip forward / back | **Rawi: Skip Forward**, **Rawi: Skip Back** | |
 
 Reading also stops on its own when you send Claude a new prompt.
+
+**Keys:** Rawi sets no keyboard shortcuts, so it never takes a key you already use. Ctrl+Alt, the usual choice, is the AltGr key on many keyboard layouts, where it types characters such as `{` or `@`. To give a command a key, open **Keyboard Shortcuts** (`Ctrl+K Ctrl+S`), search for "Rawi" and set one. In `keybindings.json` the commands are `rawi.readLastReply`, `rawi.pauseResume`, `rawi.stop`, `rawi.skipForward` and `rawi.skipBack`.
 
 More in the Command Palette, under **Rawi:**
 - Read Selection Aloud, also in the editor's context menu.

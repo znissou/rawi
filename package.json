@@ -145,33 +145,6 @@
         "category": "Rawi"
       }
     ],
-    "keybindings": [
-      {
-        "command": "rawi.readLastReply",
-        "key": "ctrl+alt+p",
-        "mac": "ctrl+cmd+p"
-      },
-      {
-        "command": "rawi.pauseResume",
-        "key": "ctrl+alt+,",
-        "mac": "ctrl+cmd+,"
-      },
-      {
-        "command": "rawi.stop",
-        "key": "ctrl+alt+.",
-        "mac": "ctrl+cmd+."
-      },
-      {
-        "command": "rawi.skipForward",
-        "key": "ctrl+alt+/",
-        "mac": "ctrl+cmd+/"
-      },
-      {
-        "command": "rawi.skipBack",
-        "key": "ctrl+alt+b",
-        "mac": "ctrl+cmd+b"
-      }
-    ],
     "viewsContainers": {
       "activitybar": [
         {

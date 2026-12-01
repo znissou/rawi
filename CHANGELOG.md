@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **No keyboard shortcuts by default.** Ctrl+Alt is the AltGr key on many keyboard layouts, where it types characters such as `{` or `@`, so Rawi's keys could take over keys people type with. Every control is in the status bar, the Replies list and the Command Palette. To keep the old keys, set them in **Keyboard Shortcuts** (search for "Rawi"): `Ctrl+Alt+P` read last reply, `Ctrl+Alt+,` pause or resume, `Ctrl+Alt+.` stop, `Ctrl+Alt+/` skip forward, `Ctrl+Alt+B` skip back.
 - **A project's settings can no longer turn paid models on.** `rawi.openrouter.allowPaid` only counts in your user settings. Before, a repository you cloned could set it in its `.vscode/settings.json`, with a paid model, and Rawi read your replies with that model on your OpenRouter credit. Choosing a paid model, or **Allow Paid Models**, saves the setting in your user settings.
 - **Rawi names itself to OpenRouter** with the attribution headers OpenRouter documents, so it can have an app page there and appear in OpenRouter's app rankings. Only Rawi's name and repository address are sent, nothing about you.
 - The extension page links to the source code and the issue tracker.
