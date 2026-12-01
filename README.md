@@ -83,3 +83,5 @@ All settings are under `rawi.*`. The main ones:
 - Finding finished replies in Claude Code's session files follows [Read Aloud for Claude Code](https://github.com/Abdalrhman-Attar/claude-voice) (MIT).
 - The local voice is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad (Apache-2.0), in the files of [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT). Rawi's text-to-phoneme step is ported from [kokoro-js](https://github.com/hexgrad/kokoro/tree/main/kokoro.js) (Apache-2.0) and uses eSpeak NG (GPL-3.0-or-later) through [phonemizer](https://github.com/xenova/phonemizer.js). Kokoro runs on [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
 - All third-party licences are in `THIRD-PARTY-NOTICES.md`, which comes with the extension.
+
+Rawi is an independent, unofficial project. It is not affiliated with or endorsed by Anthropic or OpenRouter.

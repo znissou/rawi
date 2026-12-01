@@ -5,6 +5,14 @@
   "version": "0.3.3",
   "publisher": "rawi",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/znissou/rawi.git"
+  },
+  "homepage": "https://github.com/znissou/rawi#readme",
+  "bugs": {
+    "url": "https://github.com/znissou/rawi/issues"
+  },
   "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.90.0"
@@ -571,7 +579,7 @@
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "package": "npm run typecheck && npm run test && node esbuild.mjs --production && vsce package --no-dependencies --allow-missing-repository --target win32-x64"
+    "package": "npm run typecheck && npm run test && node esbuild.mjs --production && vsce package --no-dependencies --target win32-x64"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",

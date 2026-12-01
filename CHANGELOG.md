@@ -2,6 +2,9 @@
 
 ## Unreleased
 - **A project's settings can no longer turn paid models on.** `rawi.openrouter.allowPaid` only counts in your user settings. Before, a repository you cloned could set it in its `.vscode/settings.json`, with a paid model, and Rawi read your replies with that model on your OpenRouter credit. Choosing a paid model, or **Allow Paid Models**, saves the setting in your user settings.
+- **Rawi names itself to OpenRouter** with the attribution headers OpenRouter documents, so it can have an app page there and appear in OpenRouter's app rankings. Only Rawi's name and repository address are sent, nothing about you.
+- The extension page links to the source code and the issue tracker.
+- `LICENSE` holds Rawi's MIT licence alone; the notice for the code that follows Read Aloud for Claude Code moved to `THIRD-PARTY-NOTICES.md`.
 
 ## 0.3.3
 Fixes from a review of the whole project.
