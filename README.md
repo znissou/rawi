@@ -2,7 +2,9 @@
 
 Rawi reads Claude Code's replies aloud in VS Code, with dozens of [OpenRouter](https://openrouter.ai) speech models (ElevenLabs, Gemini, Speechify and more) on one API key. Free voices come first, and speech starts a second or two after Claude finishes. **Kokoro**, a free voice that runs on your computer, works offline with no account.
 
-![Rawi reading a reply: the Replies list on the left, and the status-bar button with its controls](docs/images/reading.png)
+A 30-second demo, with sound: Rawi starts reading 1.8 s after Claude's reply appears.
+
+https://github.com/user-attachments/assets/8e7064ae-d800-440b-badb-5efe477285a1
 
 It works with Claude Code in the VS Code panel and in a terminal, and it needs nothing installed besides the extension.
 
@@ -15,6 +17,8 @@ It works with Claude Code in the VS Code panel and in a terminal, and it needs n
 ![The model list: Kokoro on this computer, then OpenRouter's free models, then the paid ones](docs/images/models.png)
 
 ## What it does
+![Rawi reading a reply: the Replies list on the left, and the status-bar button with its controls](docs/images/reading.png)
+
 - **Reads each reply when Claude finishes a turn:** only the final answer, the text after Claude's last tool call.
 - **Or only when you ask:** use the ▶ button in the status bar, click a reply in the **Replies** list (Rawi icon in the activity bar), or run **Rawi: Read Last Reply**, on a key of your choice.
 - **One voice across VS Code windows.** The status-bar button shows the auto-read mode ("Rawi: auto", "Rawi: when away", "Rawi: manual") and what any window is reading ("Rawi 2/4 · other window"). Its controls work on that reading, and a reading you ask for takes over from another window's.

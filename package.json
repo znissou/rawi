@@ -2,7 +2,7 @@
   "name": "rawi",
   "displayName": "Rawi — Read Aloud for Claude Code",
   "description": "Reads Claude Code's replies aloud: dozens of OpenRouter speech models with one key, free voices first, or Kokoro offline on your computer.",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "publisher": "znissou",
   "license": "MIT",
   "repository": {
@@ -730,7 +730,8 @@
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "package": "npm run typecheck && node esbuild.mjs --production && npm run test && vsce package --no-dependencies"
+    "store-readme": "node scripts/store-readme.mjs",
+    "package": "npm run typecheck && node esbuild.mjs --production && npm run test && npm run store-readme && vsce package --no-dependencies --readme-path README.store.md"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",
