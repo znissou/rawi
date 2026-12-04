@@ -2,7 +2,7 @@
 
 **rawi** (Arabic راوي, "the narrator") is a VS Code extension that reads Claude Code's replies aloud, so the user can listen instead of reading. In classical Arabic poetry the *rāwī* memorized a poet's verses and recited them to an audience; here Claude Code writes and rawi recites. Unlike the extension it replaces, rawi must work with **local** voices *or* **cloud** voices through **OpenRouter**, and it must be smart and configurable.
 
-This file hands over from the session where the idea was discussed and the name chosen (2026-11-09). Read it fully before proposing anything. How the current extension works, and OpenRouter's speech API and models, are in [docs/research-2026-11-09.md](docs/research-2026-11-09.md). **rawi 0.3.3 is built and installed** in the user's VS Code (2026-11-20). It reads replies with OpenRouter voices (M1), plays them while they stream, has a backup voice (part of M2), has a local Kokoro voice (M3), shares one voice across VS Code windows (0.3.1), and has the fixes from a code review (0.3.2 and 0.3.3). The plan is [docs/plan.md](docs/plan.md): its section 9 has the decisions, and each milestone has its results. **Next:** choose the main voice before HeyGen's free tier ends on 2026-11-30, then the rest of M2, proposed before building. The open questions below were answered by the plan and M0 to M3, except agents, Arabic and release:
+This file hands over from the session where the idea was discussed and the name chosen (2026-11-09). Read it fully before proposing anything. How the current extension works, and OpenRouter's speech API and models, are in [docs/research-2026-11-09.md](docs/research-2026-11-09.md). **rawi 0.3.3 is built and installed** in the user's VS Code (2026-11-20). It reads replies with OpenRouter voices (M1), plays them while they stream, has a backup voice (part of M2), has a local Kokoro voice (M3), shares one voice across VS Code windows (0.3.1), and has the fixes from a code review (0.3.2 and 0.3.3). The plan is [docs/plan.md](docs/plan.md): its section 9 has the decisions, and each milestone has its results. **Next:** see the last entries under Decisions. The open questions below were answered by the plan and M0 to M3, except agents, Arabic and release:
 - TypeScript only.
 - The OS player.
 - OpenRouter first.
@@ -62,11 +62,15 @@ This file hands over from the session where the idea was discussed and the name 
   - Models that list no voices can be used: rawi sends no voice when `rawi.openrouter.voice` is empty.
   - The review's enhancements and ideas were not done; they are listed in docs/plan.md under M2.
 - **The repository will be public** (the user's decision, 2026-11-20). Keep personal details, real paths and keys out of every file, and commit with the repository's own no-reply email.
-- **Next: the main voice after 2026-11-30.** HeyGen's free tier ends then.
-  - On 2026-11-16 OpenRouter's only other free speech model was still `fish-audio/s2.1-pro-free:free`, with no end date. Since 0.3.3 it can be chosen in rawi: test its sound, speed and audio format; else Kokoro becomes the main voice.
+- **The main voice stays HeyGen Voice Turbo** (checked 2026-12-04): it is still free on OpenRouter, with no end date. OpenRouter then listed 47 speech models, three of them free: HeyGen, `fish-audio/s2.1-pro-free:free` and `fish-audio/s3-pro:free`.
+- **Release: decided 2026-12-04.** Rawi will be published on the VS Code Marketplace and Open VSX, under the user's own name as publisher (this changes the extension ID from `rawi.rawi`), with macOS and Linux as a preview.
+- **No limits, costs or usage in rawi** (the user, 2026-12-04): "this extension does not care about the cost at all. the user set the model and key etc and nothing should calculate the limit". Rawi counts nothing: no free-request counter or warning, no usage view, no budget, no spending cap. Don't propose them again.
+  - Removed that day: the "Free-model requests left today" line shown after saving a key.
+  - Left as they are: the paid-model guard (`rawi.openrouter.allowPaid`) and the prices in the model list. Whether they stay is the user's call.
+- **Getting Started walkthrough: done 2026-12-04**, not released yet. Details in docs/plan.md (M2, item 5).
 - **Then the rest of M2.** The proposal for 0.4.0 is in docs/plan.md (M2), written 2026-11-09 and waiting for the user's approval.
-  - Proposed for 0.4.0: read Claude's questions and plans, pronunciation, a shorter first piece, limits and usage.
-  - The walkthrough and shorter audio wait for a release decision.
+  - Proposed for 0.4.0 and still waiting: read Claude's questions and plans, pronunciation, a shorter first piece. "Limits and usage" was dropped by the user.
+  - Shorter audio is opt-in and not started.
   - The `Notification` hook was dropped.
 
 ## Working on rawi
@@ -98,5 +102,5 @@ This file hands over from the session where the idea was discussed and the name 
 - Summarize long replies with a cheap or free OpenRouter text model before speaking. The current extension's "summarize" option only cuts a reply over 1,200 characters to its first paragraph.
 - A fallback chain: when the chosen engine fails or is too slow, use the next one (for example local, then OpenRouter, then the OS voice).
 - Discover OpenRouter's speech models live and flag the `:free` ones, because free models come and go (one disappeared between two checks on 2026-11-09).
-- A spending cap for paid models, in characters per month.
+- A spending cap for paid models, in characters per month. (Dropped 2026-12-04: no limits or costs in rawi.)
 - Parity with the current extension: per-project voices, mute for a while, speak only when the user is away from the editor, pause while the user dictates, replay a sentence, speed.

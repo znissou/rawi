@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **A Get Started walkthrough.** It opens the first time Rawi starts without a voice, and at any time with **Rawi: Get Started**, also in the Replies panel's "…" menu. Its steps: choose a voice (an OpenRouter key or Kokoro, with what each needs), pick the voice and the speed, choose when Rawi reads, and hear a sample reply, shown next to what Rawi reads from it.
+  - **Rawi: Read a Sample Reply** reads that sample at any time.
+  - When another extension that can read Claude Code's replies aloud is turned on, a step says so and shows it in the Extensions view, so you can keep a reply from being read by two voices. Rawi changes nothing itself.
+  - The walkthrough replaces the first-run notification. With VS Code's `workbench.welcomePage.walkthroughs.openOnInstall` turned off, the notification is shown as before.
+- **Saving the key no longer shows OpenRouter's free requests left.** Rawi doesn't count requests, limits or credit: those are between you and OpenRouter.
 - **One small package for Windows, macOS and Linux.** Rawi no longer carries Kokoro's engine (ONNX Runtime and the phonemizer): it downloads it when you set Kokoro up, 81 MB once, from the npm registry, with each package checked against its published checksum. The package went from 15.6 MB, for Windows x64 only, to 0.2 MB for every system.
   - **If you already use Kokoro,** Rawi asks once before downloading the engine. Kokoro can't read until then; your model files stay where they are.
   - eSpeak NG (GPL), which the phonemizer contains, is no longer distributed with Rawi.
