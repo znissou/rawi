@@ -17,7 +17,7 @@ It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several a
   - Emoji are dropped, and symbols and units are said as words.
 - **Starts fast.** The first sentence is fetched on its own, and Rawi plays it while the voice is still sending it, so speech starts about a second after Claude finishes (about 0.6 s with Kokoro, which gets ready while Claude works). The rest follows without gaps.
 - **Works offline.** Kokoro runs on your computer, as the main voice or as the backup for OpenRouter. It has 28 English voices, American and British.
-- **Never silent.** If the main voice fails, or the OpenRouter voice sends nothing for 3 s, a backup voice reads the rest of that reply: Kokoro, when you set it up as the backup, or else Windows' own voice. The next reply tries the main voice again.
+- **Never silent.** If the main voice fails, or the OpenRouter voice sends nothing for 3 s, a backup voice reads the rest of that reply: Kokoro, when you set it up as the backup, or else the system's own voice (Windows', macOS's, or eSpeak NG on Linux). The next reply tries the main voice again.
 - **Warns before a free voice ends.** Free models come and go. Rawi warns three days before yours stops being free, and offers the model list.
 - **Keeps your settings.** You choose the voice, model and speed (the pitch stays natural from 0.5× to 2×). Workspace settings give a project its own voice.
 
@@ -64,7 +64,7 @@ All settings are under `rawi.*`. The main ones:
 | `rawi.speed` | `1` | 0.5 to 2 |
 | `rawi.engine` | `openrouter` | the main voice: `openrouter`, or `kokoro` on this computer |
 | `rawi.openrouter.allowPaid` | `false` | paid models are refused until you allow them in your user settings; a project's workspace settings can't |
-| `rawi.fallback` | `systemVoice` | the backup voice when the main voice fails or is slow: `systemVoice` (Windows' voice), `kokoro`, or `none` |
+| `rawi.fallback` | `systemVoice` | the backup voice when the main voice fails or is slow: `systemVoice` (the system's own voice), `kokoro`, or `none` |
 | `rawi.fallbackAfter` | `3` | seconds to wait for OpenRouter before the backup voice reads; `0` means only when it fails. Kokoro is always waited for |
 | `rawi.kokoro.voice` | `af_heart` | Kokoro's voice (Heart, Read Aloud's voice) |
 | `rawi.kokoro.threads` | `4` | CPU threads Kokoro uses |
@@ -82,7 +82,7 @@ All settings are under `rawi.*`. The main ones:
 ## Requirements
 - VS Code 1.90 or later.
 - **Windows 10 or 11:** tested on Windows 11, x64. Playback uses the system's own audio through a hidden PowerShell process.
-- **macOS and Linux:** not tested yet. The same package installs there, playback uses `afplay` on macOS and `pw-play`, `paplay` or `aplay` on Linux, and Kokoro's engine is downloaded for x64 and Arm. The backup voice is Windows' own, so set `rawi.fallback` to `kokoro` there. Reports are welcome in the [issues](https://github.com/znissou/rawi/issues).
+- **macOS and Linux: preview.** The same package installs there. Automated checks on macOS (Arm) and Ubuntu (x64) download Kokoro, make speech with it, and make speech with the backup voice. Nobody has listened to Rawi on them yet: playback (`afplay` on macOS; `pw-play`, `paplay` or `aplay` on Linux) is not covered by those checks. The backup voice is macOS's own, and eSpeak NG on Linux when it is installed (`sudo apt install espeak-ng`). If you try Rawi on either, please say how it went in the [issues](https://github.com/znissou/rawi/issues).
 
 ## Credits
 - Finding finished replies in Claude Code's session files follows [Read Aloud for Claude Code](https://github.com/Abdalrhman-Attar/claude-voice) (MIT).

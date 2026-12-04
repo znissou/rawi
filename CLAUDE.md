@@ -70,6 +70,7 @@ This file hands over from the session where the idea was discussed and the name 
   - The `Notification` hook was dropped.
 
 ## Working on rawi
+- **CI:** `.github/workflows/ci.yml` runs on pull requests and on main, on Windows, Ubuntu and macOS (Arm). With `RAWI_E2E=1`, `test/engine.e2e.test.ts` downloads Kokoro's engine and model for real and has the built worker speak; `RAWI_E2E_DIR` is where it keeps the 435 MB.
 - **Build:** `npm run package` type-checks, bundles with esbuild, runs the vitest suite and writes `rawi-<version>.vsix`, one package for every system (about 0.2 MB). Kokoro's engine is not in it: the tests run Kokoro on the same versions from `node_modules` (dev dependencies), and the installed extension downloads them. When a version in `src/kokoro/runtime.ts` changes, change the dev dependency too (a test checks they match).
 - **Install:** `code --install-extension rawi-win32-x64-<version>.vsix --force`. From this shell, unset `ELECTRON_RUN_AS_NODE` first.
 - **Benchmarking Kokoro outside VS Code:** run the measuring script with Code.exe as Node (`ELECTRON_RUN_AS_NODE=1`). The worker talks over V8 serialization, which fails between Node 24 and Electron's Node. Expect Windows power throttling to halve any windowless CPU work after about 3 s; rawi's helper opts the worker out (`fullspeed <pid>`).
