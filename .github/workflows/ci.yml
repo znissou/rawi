@@ -50,7 +50,7 @@ jobs:
           RAWI_E2E_DIR: .kokoro-e2e
       - name: Package
         if: runner.os == 'Linux'
-        run: npx vsce package --no-dependencies --out rawi.vsix
+        run: npm run store-readme && npx vsce package --no-dependencies --readme-path README.store.md --out rawi.vsix
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Linux'
         with:

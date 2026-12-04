@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+- **The README has a 30-second demo, with sound.** GitHub plays it at the top of the page. The extension's page in the Marketplace and on Open VSX shows a picture of it that opens the README on GitHub, since those pages can't play video.
+- Rawi itself is unchanged.
+
 ## 0.4.0
 The first version for the VS Code Marketplace and Open VSX.
 - **A Get Started walkthrough.** It opens the first time Rawi starts without a voice, and at any time with **Rawi: Get Started**, also in the Replies panel's "…" menu. Its steps: choose a voice (an OpenRouter key or Kokoro, with what each needs), pick the voice and the speed, choose when Rawi reads, and hear a sample reply, shown next to what Rawi reads from it.
