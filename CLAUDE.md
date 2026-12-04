@@ -66,10 +66,13 @@ This file hands over from the session where the idea was discussed and the name 
 - **Release: decided 2026-12-04.** Rawi will be published on the VS Code Marketplace and Open VSX, under the user's own name as publisher (this changes the extension ID from `rawi.rawi`), with macOS and Linux as a preview.
 - **No limits, costs or usage in rawi** (the user, 2026-12-04): "this extension does not care about the cost at all. the user set the model and key etc and nothing should calculate the limit". Rawi counts nothing: no free-request counter or warning, no usage view, no budget, no spending cap. Don't propose them again.
   - Removed that day: the "Free-model requests left today" line shown after saving a key.
-  - Left as they are: the paid-model guard (`rawi.openrouter.allowPaid`) and the prices in the model list. Whether they stay is the user's call.
+  - Staying (the user, 2026-12-04, asked whether they should go too): the paid-model guard (`rawi.openrouter.allowPaid`) and the prices in the model list.
 - **Getting Started walkthrough: done 2026-12-04**, not released yet. Details in docs/plan.md (M2, item 5).
-- **Then the rest of M2.** The proposal for 0.4.0 is in docs/plan.md (M2), written 2026-11-09 and waiting for the user's approval.
-  - Proposed for 0.4.0 and still waiting: read Claude's questions and plans, pronunciation, a shorter first piece. "Limits and usage" was dropped by the user.
+- **Version 0.4.0 is the first store release** (2026-12-04, not published yet): everything since 0.3.3, plus the listing. The README opens with the pitch (dozens of OpenRouter speech models on one key, free voices first, about a second to the first sound, Kokoro offline) and a "Why Rawi" section; it names no other extension there and gives no exact model count, which goes stale.
+  - `docs/images/` holds the README's three screenshots, taken in an isolated VS Code with a made-up project. They are not in the package: `vsce` turns the README's relative image links into links to the repository, so they must be on `main` before publishing.
+  - `publisher` is still `rawi`. It changes when the publisher is created, and the extension ID with it; the code builds its IDs from `ctx.extension.id`.
+- **Then the rest of M2.** The proposal is in docs/plan.md (M2), written 2026-11-09 under the name "0.4.0" and waiting for the user's approval. It has no version number now.
+  - Proposed and still waiting: read Claude's questions and plans, pronunciation, a shorter first piece. "Limits and usage" was dropped by the user.
   - Shorter audio is opt-in and not started.
   - The `Notification` hook was dropped.
 

@@ -1,8 +1,8 @@
 {
   "name": "rawi",
   "displayName": "Rawi — Read Aloud for Claude Code",
-  "description": "Hear Claude Code's replies read aloud, automatically or when you ask, with OpenRouter voices or Kokoro on your computer.",
-  "version": "0.3.3",
+  "description": "Reads Claude Code's replies aloud: dozens of OpenRouter speech models with one key, free voices first, or Kokoro offline on your computer.",
+  "version": "0.4.0",
   "publisher": "rawi",
   "license": "MIT",
   "repository": {
@@ -14,23 +14,32 @@
     "url": "https://github.com/znissou/rawi/issues"
   },
   "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#050a2e",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "qna": "https://github.com/znissou/rawi/issues",
   "engines": {
     "vscode": "^1.90.0"
   },
   "categories": [
-    "Other",
-    "AI"
+    "AI",
+    "Other"
   ],
   "keywords": [
     "claude code",
+    "claude",
     "read aloud",
     "text to speech",
     "tts",
-    "openrouter",
+    "speech",
     "voice",
-    "accessibility",
+    "narrator",
+    "openrouter",
     "kokoro",
-    "offline"
+    "offline",
+    "accessibility"
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
