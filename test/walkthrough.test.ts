@@ -86,7 +86,7 @@ describe('the Getting Started walkthrough', () => {
 
 describe('other readers', () => {
   it('finds the ones installed, whatever the case of their ID', () => {
-    expect(otherReaders(['anthropic.claude-code', 'Abdalrhman-Attar.read-aloud-for-claude-code', 'rawi.rawi', 'PigonAI.echo-voice']))
+    expect(otherReaders(['anthropic.claude-code', 'Abdalrhman-Attar.read-aloud-for-claude-code', 'znissou.rawi', 'PigonAI.echo-voice']))
       .toEqual(['Abdalrhman-Attar.read-aloud-for-claude-code', 'PigonAI.echo-voice']);
     expect(otherReaders(['anthropic.claude-code'])).toEqual([]);
   });

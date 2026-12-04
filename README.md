@@ -29,6 +29,11 @@ It works with Claude Code in the VS Code panel and in a terminal, and it needs n
 - **Warns before a free voice ends.** Free models come and go. Rawi warns three days before yours stops being free, and offers the model list.
 - **Keeps your settings.** You choose the voice, model and speed (the pitch stays natural from 0.5× to 2×). Workspace settings give a project its own voice.
 
+## Install
+- **VS Code:** open the Extensions view (`Ctrl+Shift+X`), search for "Rawi" and click **Install**. It is also on the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=znissou.rawi), and `code --install-extension znissou.rawi` installs it from a terminal.
+- **Cursor, Windsurf, VSCodium and other editors built on VS Code:** the same search in their Extensions view, which gets Rawi from [Open VSX](https://open-vsx.org/extension/znissou/rawi). Rawi is tested in VS Code only: if you use it in another editor, please say how it went in the [issues](https://github.com/znissou/rawi/issues).
+- **From a file:** download `rawi-<version>.vsix` from the [releases](https://github.com/znissou/rawi/releases), then run **Extensions: Install from VSIX…** from the Command Palette.
+
 ## Getting started
 Rawi needs one voice to start, and you can add the other later. The first time it starts without a voice, Rawi opens a **Get Started** walkthrough: choose a voice, pick the voice and the speed, choose when Rawi reads, then hear a sample reply. **Rawi: Get Started** opens it again at any time. Until a voice is set up, the **Replies** panel (Rawi icon in the activity bar) offers both too, with what each needs.
 

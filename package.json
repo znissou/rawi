@@ -3,7 +3,7 @@
   "displayName": "Rawi — Read Aloud for Claude Code",
   "description": "Reads Claude Code's replies aloud: dozens of OpenRouter speech models with one key, free voices first, or Kokoro offline on your computer.",
   "version": "0.4.0",
-  "publisher": "rawi",
+  "publisher": "znissou",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -736,7 +736,7 @@
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^20.19.43",
     "@types/vscode": "1.90.0",
-    "@vscode/vsce": "^3.9.2",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.24.2",
     "onnxruntime-node": "1.21.0",
     "phonemizer": "1.2.1",

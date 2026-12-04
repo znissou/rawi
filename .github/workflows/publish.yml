@@ -1,0 +1,49 @@
+name: Publish
+
+# Publishes the version in package.json to the VS Code Marketplace. Started by hand, from main.
+# No secret is stored: a Trusted Publishing policy on the publisher's Marketplace page names this
+# repository and this file, and the Marketplace gives the run a credential that lasts 15 minutes.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  marketplace:
+    name: VS Code Marketplace
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The backup voice on Linux, which the tests use.
+      - name: Install eSpeak NG
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng
+      - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      # Type-checks, bundles, runs the tests and writes rawi-<version>.vsix.
+      - run: npm run package
+      - name: Find the package
+        id: vsix
+        run: echo "file=$(ls rawi-*.vsix)" >> "$GITHUB_OUTPUT"
+      - name: Publish to the Marketplace
+        run: npx vsce publish --oidc --packagePath "${{ steps.vsix.outputs.file }}"
+      # The same file goes to Open VSX and to the GitHub release.
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rawi-vsix
+          path: ${{ steps.vsix.outputs.file }}
+          retention-days: 30
