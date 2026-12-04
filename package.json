@@ -143,6 +143,21 @@
         "command": "rawi.setUpKokoro",
         "title": "Set Up Local Voice (Kokoro)",
         "category": "Rawi"
+      },
+      {
+        "command": "rawi.openWalkthrough",
+        "title": "Get Started",
+        "category": "Rawi"
+      },
+      {
+        "command": "rawi.readSample",
+        "title": "Read a Sample Reply",
+        "category": "Rawi"
+      },
+      {
+        "command": "rawi.showOtherReaders",
+        "title": "Show Other Read-Aloud Extensions",
+        "category": "Rawi"
       }
     ],
     "viewsContainers": {
@@ -171,7 +186,7 @@
       },
       {
         "view": "rawi.replies",
-        "contents": "Rawi reads Claude Code's replies aloud. It needs a voice first: choose one below. You can add the other later.",
+        "contents": "Rawi reads Claude Code's replies aloud. It needs a voice first: choose one below. You can add the other later. [Get Started](command:rawi.openWalkthrough) walks through the rest.",
         "when": "rawi.started && !rawi.canSpeak"
       },
       {
@@ -198,6 +213,110 @@
         "view": "rawi.replies",
         "contents": "Kokoro is already on this computer: free, and it works offline.\n[Use Kokoro](command:rawi.setUpKokoro)",
         "when": "rawi.started && rawi.kokoro == ready && !rawi.canSpeak"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "gettingStarted",
+        "title": "Get Started with Rawi",
+        "description": "Hear Claude Code's replies read aloud: choose a voice, set how and when it reads, then listen to a sample.",
+        "steps": [
+          {
+            "id": "voice",
+            "title": "Choose a voice",
+            "description": "Rawi needs one voice to start. You can add the other later.\n**Cloud voices, from OpenRouter:** dozens of speech models, several of them free. Needs an OpenRouter account and its API key.\n[Set OpenRouter API Key](command:rawi.setApiKey)\n**Kokoro, a voice on this computer:** free, no account, works offline. One-time download of about 435 MB.\n[Download Kokoro](command:rawi.setUpKokoro)",
+            "media": {
+              "markdown": "media/walkthrough/voice.md"
+            },
+            "completionEvents": [
+              "onContext:rawi.canSpeak"
+            ],
+            "when": "rawi.kokoro == none"
+          },
+          {
+            "id": "voiceEngine",
+            "title": "Choose a voice",
+            "description": "Rawi needs one voice to start. You can add the other later.\n**Cloud voices, from OpenRouter:** dozens of speech models, several of them free. Needs an OpenRouter account and its API key.\n[Set OpenRouter API Key](command:rawi.setApiKey)\n**Kokoro, a voice on this computer:** free, no account, works offline. Its model is already here; its engine is a one-time download of 81 MB.\n[Download Kokoro's Engine](command:rawi.setUpKokoro)",
+            "media": {
+              "markdown": "media/walkthrough/voice.md"
+            },
+            "completionEvents": [
+              "onContext:rawi.canSpeak"
+            ],
+            "when": "rawi.kokoro == engine"
+          },
+          {
+            "id": "voiceReady",
+            "title": "Choose a voice",
+            "description": "Rawi needs one voice to start. You can add the other later.\n**Cloud voices, from OpenRouter:** dozens of speech models, several of them free. Needs an OpenRouter account and its API key.\n[Set OpenRouter API Key](command:rawi.setApiKey)\n**Kokoro, a voice on this computer:** already here, free, and it works offline.\n[Use Kokoro](command:rawi.setUpKokoro)",
+            "media": {
+              "markdown": "media/walkthrough/voice.md"
+            },
+            "completionEvents": [
+              "onContext:rawi.canSpeak"
+            ],
+            "when": "rawi.kokoro == ready"
+          },
+          {
+            "id": "voiceCloud",
+            "title": "Choose a voice",
+            "description": "Rawi needs one voice to start. You can add the other later.\n**Cloud voices, from OpenRouter:** dozens of speech models, several of them free. Needs an OpenRouter account and its API key.\n[Set OpenRouter API Key](command:rawi.setApiKey)",
+            "media": {
+              "markdown": "media/walkthrough/voice.md"
+            },
+            "completionEvents": [
+              "onContext:rawi.canSpeak"
+            ],
+            "when": "rawi.kokoro == unsupported"
+          },
+          {
+            "id": "voiceAndSpeed",
+            "title": "Pick the voice and the speed",
+            "description": "Move through the list to hear each voice, and press Enter to keep one. The speed changes without changing the pitch.\n[Choose Voice](command:rawi.chooseVoice)\n[Set Speed](command:rawi.setSpeed)\nTo switch between Kokoro and OpenRouter's speech models: [Choose Model](command:rawi.chooseModel).",
+            "media": {
+              "markdown": "media/walkthrough/voice-and-speed.md"
+            },
+            "completionEvents": [
+              "onCommand:rawi.chooseVoice",
+              "onCommand:rawi.setSpeed",
+              "onCommand:rawi.chooseModel"
+            ]
+          },
+          {
+            "id": "whenToRead",
+            "title": "Choose when Rawi reads",
+            "description": "Every reply as soon as Claude finishes, only while you are away from VS Code, or only when you ask. Until you choose, Rawi reads every reply.\n[Choose When to Read](command:rawi.setAutoRead)",
+            "media": {
+              "markdown": "media/walkthrough/when-to-read.md"
+            },
+            "completionEvents": [
+              "onCommand:rawi.setAutoRead"
+            ]
+          },
+          {
+            "id": "otherReader",
+            "title": "Turn off the other reader",
+            "description": "Another extension that reads Claude Code's replies aloud is turned on, so every reply would be read by two voices at once. Disable or uninstall it.\n[Show the Other Reader](command:rawi.showOtherReaders)",
+            "media": {
+              "markdown": "media/walkthrough/other-reader.md"
+            },
+            "completionEvents": [
+              "onContext:!rawi.otherReader"
+            ],
+            "when": "rawi.otherReader"
+          },
+          {
+            "id": "tryIt",
+            "title": "Hear a sample reply",
+            "description": "Rawi reads a short reply written like Claude Code's. Click **Rawi** in the status bar to pause it.\n[Read a Sample Reply](command:rawi.readSample)",
+            "media": {
+              "markdown": "media/walkthrough/try.md"
+            },
+            "completionEvents": [
+              "onContext:rawi.heardSample"
+            ]
+          }
+        ]
       }
     ],
     "menus": {
@@ -241,6 +360,11 @@
           "command": "rawi.setUpKokoro",
           "when": "view == rawi.replies",
           "group": "setup@2"
+        },
+        {
+          "command": "rawi.openWalkthrough",
+          "when": "view == rawi.replies",
+          "group": "setup@3"
         }
       ],
       "view/item/context": [
@@ -288,6 +412,10 @@
         {
           "command": "rawi.readSelection",
           "when": "editorHasSelection"
+        },
+        {
+          "command": "rawi.showOtherReaders",
+          "when": "rawi.otherReader"
         }
       ]
     },

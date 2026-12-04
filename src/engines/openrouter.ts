@@ -155,8 +155,11 @@ export class OpenRouter {
     }
   }
 
-  /** What OpenRouter says about the key: free requests left today, credit limit left. */
-  async keyInfo(key?: string): Promise<{ freeRequestsLeft?: number; limitRemaining?: number | null; freeTier?: boolean }> {
+  /**
+   * Asks OpenRouter whether it accepts the key; throws when it doesn't (`auth`) or can't be reached.
+   * Nothing else is read from the answer: limits and credit are between the user and OpenRouter.
+   */
+  async checkKey(key?: string): Promise<void> {
     const k = key ?? (await this.getKey());
     if (!k) throw new OpenRouterError('noKey', 'No OpenRouter API key is set.');
     let res: Response;
@@ -166,13 +169,6 @@ export class OpenRouter {
       throw new OpenRouterError('network', `Can't reach OpenRouter (${(err as Error).message}).`);
     }
     if (!res.ok) throw await toError(res);
-    const d = ((await res.json()) as { data?: Record<string, unknown> }).data ?? {};
-    const free = d.free_model_daily_requests as { remaining?: number } | undefined;
-    return {
-      freeRequestsLeft: free?.remaining,
-      limitRemaining: (d.limit_remaining as number | null | undefined) ?? null,
-      freeTier: d.is_free_tier as boolean | undefined,
-    };
   }
 }
 

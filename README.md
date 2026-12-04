@@ -22,7 +22,7 @@ It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several a
 - **Keeps your settings.** You choose the voice, model and speed (the pitch stays natural from 0.5× to 2×). Workspace settings give a project its own voice.
 
 ## Getting started
-Rawi needs one voice to start, and you can add the other later. Until one is set up, the **Replies** panel (Rawi icon in the activity bar) offers both, with what each needs.
+Rawi needs one voice to start, and you can add the other later. The first time it starts, Rawi opens a **Get Started** walkthrough: choose a voice, pick the voice and the speed, choose when Rawi reads, then hear a sample reply. **Rawi: Get Started** opens it again at any time. Until a voice is set up, the **Replies** panel (Rawi icon in the activity bar) offers both too, with what each needs.
 
 **With OpenRouter** (cloud voices):
 1. Create an API key at [openrouter.ai/keys](https://openrouter.ai/keys).
@@ -52,6 +52,7 @@ More in the Command Palette, under **Rawi:**
 - Read Clipboard: copy any reply in Claude Code, then run it.
 - Auto-Read (always, when away, off) and Mute for….
 - Set Speed….
+- Get Started (the walkthrough) and Read a Sample Reply.
 
 ## Settings
 All settings are under `rawi.*`. The main ones:

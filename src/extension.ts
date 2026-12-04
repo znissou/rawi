@@ -19,10 +19,15 @@ import { ENGINE_BYTES, ENGINE_MB, downloadEngine, engineSupported, findEngine } 
 import { speakableText } from './text/speakable';
 import { pickAutoRead, pickModel, pickMute, pickSpeed, pickVoice } from './ui/pickers';
 import { RepliesView } from './ui/repliesView';
+import { SAMPLE_REPLY, otherReaders } from './ui/sample';
 import { StatusBar, shortDate } from './ui/statusBar';
 import { Logger, errorText } from './util/log';
 
 const KEY_SECRET = 'rawi.openrouter.apiKey';
+/** The walkthrough's sample reply. Like a voice sample (`sample:`), a new prompt doesn't stop it. */
+const SAMPLE_ID = 'sample:reply:';
+/** The walkthrough's first step, once for each thing Kokoro may still need (package.json). */
+const VOICE_STEPS = ['voice', 'voiceEngine', 'voiceReady', 'voiceCloud'];
 
 class PaidModelError extends Error {}
 
@@ -195,6 +200,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   const systemVoiceName = process.platform === 'win32' ? "Windows' voice" : process.platform === 'darwin' ? "macOS's voice" : 'eSpeak NG';
   const backupName = () => (config.fallback === 'kokoro' && config.engine !== 'kokoro' && kokoro.available ? 'Kokoro' : systemVoiceName);
   let toldAboutSlowVoice = false;
+  let heardSample = false;
 
   narrator = new Narrator({
     player,
@@ -213,6 +219,10 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
       } else {
         const reading = { title: st.item.title, kind: st.kind, index: st.index, count: st.count };
         if (!shared.update(reading)) shared.tryClaim(reading);
+        if (st.kind === 'playing' && !heardSample && st.item.id.startsWith(SAMPLE_ID)) {
+          heardSample = true;
+          void vscode.commands.executeCommand('setContext', 'rawi.heardSample', true); // ticks the walkthrough's last step
+        }
       }
       status?.update();
       view?.refresh();
@@ -242,7 +252,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
       badRequest: ['Choose Voice', 'Choose Model'], format: ['Choose Model'], paid: ['Choose Model', 'Allow Paid Models'],
       kokoroSetup: ['Set Up Kokoro'], other: ['Show Log'],
     };
-    const where = item.id.startsWith('sample:') ? 'the voice sample' : `"${item.title}"`;
+    const where = item.id.startsWith(SAMPLE_ID) ? 'the sample reply' : item.id.startsWith('sample:') ? 'the voice sample' : `"${item.title}"`;
     const message = fellBack
       ? `Rawi: the main voice failed, so ${backupName()} read ${where}. ${errorText(err)}`
       : `Rawi couldn't read ${where}. ${errorText(err)}`;
@@ -277,16 +287,34 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   }
   /** Kokoro needs no key, but must be on this computer; OpenRouter needs a key. */
   const canSpeak = () => (config.engine === 'kokoro' ? kokoro.available : hasKey());
-  /** What the Replies view's first screen offers follows these (package.json, viewsWelcome). */
+  /** Other extensions that read Claude Code's replies aloud and are turned on (disabled ones aren't listed). */
+  const readersHere = () => otherReaders(vscode.extensions.all.map((e) => e.id));
+  /** What the Replies view's first screen and the walkthrough offer follows these (package.json). */
   function updateContext(): void {
     void vscode.commands.executeCommand('setContext', 'rawi.started', true);
     void vscode.commands.executeCommand('setContext', 'rawi.hasKey', hasKey());
     void vscode.commands.executeCommand('setContext', 'rawi.canSpeak', canSpeak());
     void vscode.commands.executeCommand('setContext', 'rawi.kokoro', kokoroState());
+    void vscode.commands.executeCommand('setContext', 'rawi.otherReader', readersHere().length > 0);
+  }
+  // The walkthrough's ID holds the extension's own ID, which changes with the publisher.
+  const walkthroughId = `${ctx.extension.id}#gettingStarted`;
+  /**
+   * Ticks the walkthrough's first step when rawi already has a voice. VS Code ticks a step when it sees
+   * rawi.canSpeak turn true, but only after it has loaded the walkthrough: a voice that was there before
+   * (a key in the environment, a set-up from an earlier session) would leave the step open for good.
+   * The command is VS Code's own, not part of its API: should it go away, only this tick is lost.
+   */
+  function tickVoiceStep(): void {
+    if (!canSpeak()) return;
+    for (const step of VOICE_STEPS) {
+      vscode.commands.executeCommand('welcome.markStepComplete', `${walkthroughId}#${step}`).then(undefined, () => undefined);
+    }
   }
   /** After a key or Kokoro was set up or removed. */
   function voicesChanged(): void {
     updateContext();
+    tickVoiceStep();
     status?.update();
   }
   status = new StatusBar({
@@ -406,7 +434,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
     status?.update();
   }
 
-  /** Free models end (HeyGen Voice Turbo's free tier on 2026-11-30): warn 3 days ahead, once a day. */
+  /** Free models can get an end date on OpenRouter: warn 3 days ahead, once a day. */
   async function checkExpiry(): Promise<void> {
     if (config.engine === 'kokoro') return; // nothing expires on this computer
     let info: SpeechModel | undefined;
@@ -599,11 +627,32 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
       return narrator.currentId;
     },
   };
-  command('rawi.chooseVoice', () => pickVoice(openrouter, samples));
+  command('rawi.chooseVoice', () => {
+    // The walkthrough offers this before any voice is set up.
+    if (!canSpeak()) return offerVoices('Rawi has no voice yet. To get one:');
+    return pickVoice(openrouter, samples);
+  });
   command('rawi.setUpKokoro', () => setUpKokoro());
   command('rawi.setSpeed', () => pickSpeed());
   command('rawi.showReplies', () => vscode.commands.executeCommand('rawi.replies.focus'));
   command('rawi.showLog', () => channel.show(true));
+  const openWalkthrough = async () => {
+    await vscode.commands.executeCommand('workbench.action.openWalkthrough', walkthroughId, false);
+    tickVoiceStep();
+  };
+  command('rawi.openWalkthrough', openWalkthrough);
+  command('rawi.readSample', () => {
+    if (!canSpeak()) return offerVoices('To hear the sample, Rawi needs a voice:');
+    void speak({ id: `${SAMPLE_ID}${Date.now()}`, title: 'Sample reply', markdown: SAMPLE_REPLY }, true);
+  });
+  command('rawi.showOtherReaders', () => {
+    const ids = readersHere();
+    if (!ids.length) {
+      void vscode.window.showInformationMessage("Rawi: no other extension that reads Claude Code's replies aloud is turned on.");
+      return;
+    }
+    void vscode.commands.executeCommand('workbench.extensions.action.showExtensionsWithIds', ids);
+  });
   command('rawi.setApiKey', async () => {
     const key = (await vscode.window.showInputBox({
       title: 'Rawi: OpenRouter API key',
@@ -615,11 +664,10 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
     }))?.trim();
     if (!key) return;
     try {
-      const info = await openrouter.keyInfo(key);
+      await openrouter.checkKey(key);
       await ctx.secrets.store(KEY_SECRET, key);
       storedKey = key;
-      const left = info.freeRequestsLeft !== undefined ? ` Free-model requests left today: ${info.freeRequestsLeft}.` : '';
-      void vscode.window.showInformationMessage(`Rawi: key saved.${left}`);
+      void vscode.window.showInformationMessage('Rawi: key saved.');
     } catch (err) {
       if (err instanceof OpenRouterError && err.kind === 'auth') {
         void vscode.window.showErrorMessage('Rawi: OpenRouter rejected this key. Nothing was saved.');
@@ -657,6 +705,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
       voicesChanged();
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => startWatcher()),
+    vscode.extensions.onDidChange(() => updateContext()),
   );
 
   startWatcher();
@@ -665,6 +714,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   void refreshModelInfo();
   setTimeout(() => player.warmUp(), 1500);
   setTimeout(() => void checkExpiry(), 10_000);
+  setTimeout(tickVoiceStep, 8000); // for the walkthrough VS Code opens itself after an install
   const expiryTimer = setInterval(() => void checkExpiry(), 6 * 60 * 60_000);
   ctx.subscriptions.push({ dispose: () => clearInterval(expiryTimer) });
   log.info(`Rawi ${ctx.extension.packageJSON.version} started; following ${projectsDir}.`);
@@ -682,9 +732,12 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
         'Download', 'Later')
         .then((c) => c === 'Download' && setUpKokoro(true, true));
     }
-  } else if (!canSpeak() && !ctx.globalState.get('rawi.welcomed')) {
+  } else if (!canSpeak() && !ctx.globalState.get('rawi.welcomed') && claim('welcomed')) {
+    // The first run, in one window: the walkthrough, which VS Code also opens itself after an install
+    // from the Extensions view (the same tab). People who turned that off get a notification instead.
     void ctx.globalState.update('rawi.welcomed', true);
-    offerVoices("Rawi reads Claude Code's replies aloud. To start, choose a voice:", true);
+    if (vscode.workspace.getConfiguration('workbench').get<boolean>('welcomePage.walkthroughs.openOnInstall', true)) void openWalkthrough();
+    else offerVoices("Rawi reads Claude Code's replies aloud. To start, choose a voice:", true);
   }
 
   cleanup = () => {

@@ -305,7 +305,7 @@ Details and numbers are in [spikes/m0/README.md](../spikes/m0/README.md).
    - A first sentence over 160 characters is cut at a comma, semicolon or colon.
    - Kokoro then starts after about 1 s instead of 3.9 s (269 characters, see M3). OpenRouter also answers sooner for shorter text.
    - The join is checked by ear with both voices.
-4. **Limits and usage**, before HeyGen's free tier ends on 2026-11-30.
+4. **Limits and usage**, before HeyGen's free tier ends on 2026-11-30. **Dropped by the user on 2026-12-04, all of it:** "this extension does not care about the cost at all": the user sets the key and the model, and rawi counts nothing. No free-request counter or warning, no usage view, no budget. Don't propose these again. The line "Free-model requests left today" shown after saving a key was removed the same day; the key check now only says whether OpenRouter accepts the key. A request refused for its limit (429) still falls to the backup voice like any other failure, without a counter. The paid-model guard and the prices in the model list were left as they are.
    - A voice that is gone for good (model removed, no credit, key refused) is no longer tried on every reply. rawi says so once, uses the backup voice, and tries again after a settings change or a restart. Today it retries on each reply and warns at most once a minute.
    - **Rawi: Show Usage**, also in the tooltip, shows:
      - characters read this month per voice, and what they cost;
@@ -318,9 +318,16 @@ Details and numbers are in [spikes/m0/README.md](../spikes/m0/README.md).
 
 Later, once a Marketplace release is decided:
 
-5. **Getting Started walkthrough** on VS Code's Welcome page.
-   - Steps: OpenRouter or Kokoro, voice and speed with samples, when to read, try it.
-   - It also notices Read Aloud for Claude Code and its `speak-pane` plugin and offers to turn them off, so new users don't hear two voices.
+5. **Getting Started walkthrough** on VS Code's Welcome page. **Done 2026-12-04** (the release was decided the same day: both stores).
+   - Built: `contributes.walkthroughs` (`gettingStarted`), its pages in `media/walkthrough/`, and the commands **Rawi: Get Started**, **Read a Sample Reply** and **Show Other Read-Aloud Extensions**. The first step has one variant per Kokoro state (`rawi.kokoro`), each with both buttons. The sample and the list of other readers are in `src/ui/sample.ts`; `test/walkthrough.test.ts` checks every command link, page, context key and download size.
+   - First run without a voice: rawi opens the walkthrough instead of the notification (the notification stays for people who turned `workbench.welcomePage.walkthroughs.openOnInstall` off). VS Code also opens it itself after an install from a running window; both give one tab (checked).
+   - VS Code (1.149) never ticks a step whose `onContext` condition was already true when it loaded the walkthrough, and an event seen before that is lost for the session. So rawi ticks the first step itself when it already has a voice, with VS Code's internal command `welcome.markStepComplete` (not part of the API: if it goes, only that tick is lost).
+   - The other-reader step only detects and shows the extension (12 Marketplace IDs, checked 2026-12-04). It disables nothing and doesn't look in `~/.claude`.
+   - Checked in an isolated VS Code on Windows: fresh (opens by itself, no notification, both buttons), with a key (first step ticked), with Kokoro ready ("Use Kokoro", the sample read by Kokoro, last step ticked once it played; with a refused key it stays open), with a stand-in for Read Aloud for Claude Code (the step appears and opens it in Extensions), and installed from inside a running window (one tab).
+   - Arabic and French, text only (2026-12-04, nothing listened to): rawi's own words stay English inside such a reply ("line 42", "TypeScript code, one line", "A table with 2 columns", "350 milliseconds"); Arabic text is never split into sentences, so its first sentence isn't fetched on its own (`src/text/sentences.ts` wants the next sentence to start with A to Z, a digit or a quote, and doesn't know `؟`); a French sentence ending in an accented letter and one more letter ("corrigée.") isn't split either, because that last letter is taken for an initial. No claim about other languages until these are fixed and a voice is heard.
+   - Planned at first:
+     - Steps: OpenRouter or Kokoro, voice and speed with samples, when to read, try it.
+     - It also notices Read Aloud for Claude Code and its `speak-pane` plugin and offers to turn them off, so new users don't hear two voices.
 6. **Shorter audio, opt-in.** The user said summaries aren't needed.
    - A "Short replies" switch in the tooltip, which reads the first paragraph.
    - An optional summary by a free text model, such as `google/gemma-4-26b-a4b-it:free` (no end date listed). A summary adds a few seconds before speech, and free text endpoints may log or train on what they receive.
