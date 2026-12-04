@@ -1,9 +1,9 @@
-// Bundles the extension (dist/extension.js) and the Kokoro worker (dist/kokoro-worker.js), and copies
-// ONNX Runtime for Windows x64 next to the worker (dist/node_modules), since its native module can't be
-// bundled. Flags: --production (minify, no source maps), --watch.
+// Bundles the extension (dist/extension.js) and the Kokoro worker (dist/kokoro-worker.js).
+// ONNX Runtime and the phonemizer are not bundled: rawi downloads them when Kokoro is set up
+// (src/kokoro/runtime.ts), and the worker loads them from there.
+// Flags: --production (minify, no source maps), --watch.
 import * as esbuild from 'esbuild';
 import fs from 'fs';
-import path from 'path';
 
 const production = process.argv.includes('--production');
 const common = {
@@ -17,21 +17,10 @@ const common = {
 };
 const builds = [
   { ...common, entryPoints: ['src/extension.ts'], outfile: 'dist/extension.js', external: ['vscode'] },
-  { ...common, entryPoints: ['src/kokoro/worker.ts'], outfile: 'dist/kokoro-worker.js', external: ['onnxruntime-node'] },
+  { ...common, entryPoints: ['src/kokoro/worker.ts'], outfile: 'dist/kokoro-worker.js' },
 ];
 
-function copyRuntime() {
-  const dest = 'dist/node_modules';
-  fs.rmSync(dest, { recursive: true, force: true });
-  const copy = (from, to) => fs.cpSync(path.join('node_modules', from), path.join(dest, to ?? from), { recursive: true });
-  copy('onnxruntime-node/package.json');
-  copy('onnxruntime-node/dist');
-  copy('onnxruntime-node/bin/napi-v3/win32/x64');
-  copy('onnxruntime-common/package.json');
-  copy('onnxruntime-common/dist/cjs');
-}
-
-copyRuntime();
+fs.rmSync('dist/node_modules', { recursive: true, force: true }); // from builds that shipped ONNX Runtime
 if (process.argv.includes('--watch')) {
   for (const options of builds) await (await esbuild.context(options)).watch();
 } else {

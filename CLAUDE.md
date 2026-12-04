@@ -51,7 +51,7 @@ This file hands over from the session where the idea was discussed and the name 
   - OpenRouter stays the default main voice. Kokoro can be the main voice (`rawi.engine: kokoro`, for no internet or no credit) or OpenRouter's backup (`rawi.fallback: kokoro`). Windows' voice is the last resort.
   - Kokoro opts out of Windows power throttling, which otherwise halves its speed after about 3 s.
   - The 3 s "too slow" wait applies to OpenRouter only.
-  - **Before any Marketplace release:** `dist/kokoro-worker.js` contains eSpeak NG (GPL-3.0-or-later) through `phonemizer`. See `THIRD-PARTY-NOTICES.md` and plan M3.
+  - Until 2026-12-04 `dist/kokoro-worker.js` contained eSpeak NG (GPL-3.0-or-later) through `phonemizer`. Since then rawi downloads the phonemizer and ONNX Runtime at Kokoro setup (`src/kokoro/runtime.ts`), and the package holds neither.
 - **0.3.1 (2026-11-15):** one voice for all VS Code windows, the auto-read mode on the button, and Kokoro preloaded only for auto-read, in one window. Details are in docs/plan.md under M2.
   - `rawi.scope` is back at its default, `workspace`. The user read on demand (`rawi.autoRead: off`) until 2026-11-15, then switched back to `always` on purpose.
   - Free HeyGen often streams slower than real time (2× to 4× on 2026-11-15). Rawi then stutters: the backup voice only takes over when a part sends no audio at all for `rawi.fallbackAfter`, not when it trickles. A fix was proposed, not built.
@@ -70,7 +70,7 @@ This file hands over from the session where the idea was discussed and the name 
   - The `Notification` hook was dropped.
 
 ## Working on rawi
-- **Build:** `npm run package` type-checks, runs the vitest suite, bundles with esbuild and writes `rawi-win32-x64-<version>.vsix` (Windows x64 only, because it carries ONNX Runtime's Windows binaries).
+- **Build:** `npm run package` type-checks, bundles with esbuild, runs the vitest suite and writes `rawi-<version>.vsix`, one package for every system (about 0.2 MB). Kokoro's engine is not in it: the tests run Kokoro on the same versions from `node_modules` (dev dependencies), and the installed extension downloads them. When a version in `src/kokoro/runtime.ts` changes, change the dev dependency too (a test checks they match).
 - **Install:** `code --install-extension rawi-win32-x64-<version>.vsix --force`. From this shell, unset `ELECTRON_RUN_AS_NODE` first.
 - **Benchmarking Kokoro outside VS Code:** run the measuring script with Code.exe as Node (`ELECTRON_RUN_AS_NODE=1`). The worker talks over V8 serialization, which fails between Node 24 and Electron's Node. Expect Windows power throttling to halve any windowless CPU work after about 3 s; rawi's helper opts the worker out (`fullspeed <pid>`).
 - **Core modules have no VS Code dependency** and are unit-tested: `src/claude`, `src/text`, `src/audio` (except the player), `src/engines`, `src/kokoro` (its worker test needs `~/.claude/kokoro` and a built `dist/`). VS Code code lives in `src/extension.ts`, `src/config.ts` and `src/ui`.

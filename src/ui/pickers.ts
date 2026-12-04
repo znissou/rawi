@@ -3,7 +3,6 @@ import { ReadItem } from '../audio/narrator';
 import { config } from '../config';
 import { KOKORO } from '../engines/kokoro';
 import { OpenRouter, SpeechModel } from '../engines/openrouter';
-import { DOWNLOAD_MB } from '../kokoro/files';
 import { describeVoice } from '../kokoro/voices';
 import { errorText } from '../util/log';
 import { shortDate } from './statusBar';
@@ -28,6 +27,10 @@ interface ModelItem extends vscode.QuickPickItem { model?: SpeechModel; local?: 
 
 export interface LocalVoice {
   available(): boolean;
+  /** Whether Kokoro's engine exists for this kind of computer. */
+  supported(): boolean;
+  /** What setting Kokoro up would download now, in MB. */
+  downloadMb(): number;
   /** Finds or downloads Kokoro and checks it speaks; false if the user cancelled or it failed. */
   setUp(): Promise<boolean>;
 }
@@ -65,13 +68,12 @@ export async function pickModel(openrouter: OpenRouter, local: LocalVoice): Prom
   const paid = models.filter((m) => !m.free);
   const kokoroItem: ModelItem = {
     label: `${kokoroIsMain ? '$(check) ' : ''}Kokoro`,
-    description: `free, works offline${local.available() ? '' : ` · one-time ${DOWNLOAD_MB} MB download`}`,
+    description: `free, works offline${local.available() ? '' : ` · one-time ${local.downloadMb()} MB download`}`,
     detail: `${KOKORO_VOICES.length} English voices · runs on this computer, no internet or credit needed`,
     local: true,
   };
   qp.items = [
-    { label: 'On this computer', kind: vscode.QuickPickItemKind.Separator },
-    kokoroItem,
+    ...(local.supported() ? [{ label: 'On this computer', kind: vscode.QuickPickItemKind.Separator }, kokoroItem] : []),
     ...(loadError
       ? [
         { label: 'OpenRouter', kind: vscode.QuickPickItemKind.Separator },

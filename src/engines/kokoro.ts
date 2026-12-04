@@ -20,9 +20,19 @@ import { Logger, errorText } from '../util/log';
 
 export const KOKORO = 'local:kokoro';
 
+/** Kokoro's model or its engine isn't on this computer yet. */
+export class KokoroSetupError extends Error {
+  constructor() {
+    super('Kokoro is not set up yet. Run "Rawi: Set Up Local Voice (Kokoro)".');
+    this.name = 'KokoroSetupError';
+  }
+}
+
 export interface KokoroOptions {
   workerPath: string;
   files(): KokoroFiles | undefined;
+  /** The folder Kokoro's engine was downloaded into (ONNX Runtime and the phonemizer), if it was. */
+  engine(): string | undefined;
   threads(): number;
   voice(): string;
   speed(): number;
@@ -61,7 +71,7 @@ export class KokoroEngine implements SpeechSource {
   constructor(private readonly o: KokoroOptions) {}
 
   get available(): boolean {
-    return this.o.files() !== undefined;
+    return this.o.files() !== undefined && this.o.engine() !== undefined;
   }
 
   /** Starts the worker and loads the model, without speaking: the next reply starts sooner. */
@@ -162,7 +172,8 @@ export class KokoroEngine implements SpeechSource {
 
   private ensure(): Promise<void> {
     const files = this.o.files();
-    if (!files) return Promise.reject(new Error('Kokoro is not set up. Run "Rawi: Set Up Local Voice (Kokoro)".'));
+    const engine = this.o.engine();
+    if (!files || !engine) return Promise.reject(new KokoroSetupError());
     if (this.ready && this.loadedFrom === files.model) {
       this.touch();
       return this.ready;
@@ -211,7 +222,7 @@ export class KokoroEngine implements SpeechSource {
     this.ready.catch(() => {
       if (this.proc === proc) this.stop("it couldn't start");
     });
-    proc.send({ type: 'init', model: files.model, voices: files.voices, threads: this.o.threads() });
+    proc.send({ type: 'init', model: files.model, voices: files.voices, threads: this.o.threads(), engine });
     this.touch();
     return this.ready;
   }

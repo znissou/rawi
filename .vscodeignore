@@ -1,7 +1,6 @@
 **
 !dist/extension.js
 !dist/kokoro-worker.js
-!dist/node_modules/**
 !media/icon.png
 !media/rawi.svg
 !media/win-player.ps1
