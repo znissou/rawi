@@ -140,7 +140,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
       return { cached: false };
     },
   };
-  // The backup voice: Windows' own, through the audio helper (none on other systems yet).
+  // The backup voice: the system's own (Windows', macOS's, or eSpeak NG on Linux when installed).
   const systemVoice = player.synthesize
     ? new SystemVoice((text, file) => player.synthesize!(text, file), tempDir)
     : undefined;
@@ -183,7 +183,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
     },
   });
   const kokoroVoice: SpeechSource = { stream: (text, item, signal, onAudio) => kokoro.stream(text, item, signal, onAudio) };
-  /** When the main voice fails or is too slow: Kokoro (then Windows' voice), or Windows' voice. */
+  /** When the main voice fails or is too slow: Kokoro (then the system's voice), or the system's voice. */
   function backupVoice(): SpeechSource | undefined {
     if (config.fallback === 'none') return undefined;
     if (config.fallback === 'kokoro' && config.engine !== 'kokoro' && kokoro.available) {
@@ -192,7 +192,8 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
     return systemVoice;
   }
   /** What the backup voice is, for messages. */
-  const backupName = () => (config.fallback === 'kokoro' && config.engine !== 'kokoro' && kokoro.available ? 'Kokoro' : "Windows' voice");
+  const systemVoiceName = process.platform === 'win32' ? "Windows' voice" : process.platform === 'darwin' ? "macOS's voice" : 'eSpeak NG';
+  const backupName = () => (config.fallback === 'kokoro' && config.engine !== 'kokoro' && kokoro.available ? 'Kokoro' : systemVoiceName);
   let toldAboutSlowVoice = false;
 
   narrator = new Narrator({

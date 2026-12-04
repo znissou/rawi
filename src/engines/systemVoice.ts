@@ -4,8 +4,8 @@ import { AudioFormat, ReadItem, SpeechSource } from '../audio/narrator';
 import { parseWav } from '../audio/stream';
 
 /**
- * The backup voice: the operating system's own speech (Windows' System.Speech, through the audio
- * helper). Robotic next to OpenRouter's voices, but instant, free and always there.
+ * The backup voice: the operating system's own speech (Windows' System.Speech through the audio
+ * helper, macOS's `say`, eSpeak NG on Linux). Robotic next to OpenRouter's voices, but instant and free.
  */
 export class SystemVoice implements SpeechSource {
   /** Name of the voice used, once known (for the log and the tooltip). */

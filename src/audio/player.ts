@@ -8,6 +8,9 @@ import { Logger, errorText } from '../util/log';
  * - Windows: one hidden, long-running PowerShell process (media/win-player.ps1) that keeps a single
  *   waveOut stream: seamless, exact position, instant pause and stop (measured in M0).
  * - macOS: afplay. Linux: pw-play, paplay or aplay. One process per file, paused with SIGSTOP.
+ *
+ * It also makes the backup voice's speech, with the system's own voice: Windows' through the helper,
+ * macOS's `say`, and eSpeak NG on Linux when it is installed.
  */
 
 export interface PlayerListener {
@@ -40,7 +43,56 @@ export function createPlayer(extensionPath: string, listener: PlayerListener, lo
   if (process.platform === 'win32') {
     return new WindowsPlayer(path.join(extensionPath, 'media', 'win-player.ps1'), listener, log);
   }
-  return new ProcessPlayer(processCommand(), listener, log);
+  const player = new ProcessPlayer(processCommand(), listener, log);
+  const speech = systemSpeech();
+  if (speech) player.synthesize = (text, file) => synthesizeSpeech(speech, text, file);
+  return player;
+}
+
+/** A command that writes speech for the text on its standard input to a WAV file. */
+export interface SystemSpeech {
+  /** For messages: "macOS's voice read the rest". */
+  name: string;
+  command(file: string): [string, string[]];
+}
+
+const hasCommand = (cmd: string) => spawnSync('sh', ['-c', `command -v ${cmd}`]).status === 0;
+
+/** The system's own voice outside Windows: `say` on macOS; eSpeak NG on Linux, if it is installed. */
+export function systemSpeech(platform: string = process.platform, has: (cmd: string) => boolean = hasCommand): SystemSpeech | undefined {
+  if (platform === 'darwin') {
+    return { name: "macOS's voice", command: (file) => ['say', ['-o', file, '--file-format=WAVE', '--data-format=LEI16@22050', '-f', '-']] };
+  }
+  if (platform === 'linux') {
+    const cmd = ['espeak-ng', 'espeak'].find(has);
+    if (cmd) return { name: 'eSpeak NG', command: (file) => [cmd, ['-w', file, '--stdin']] };
+  }
+  return undefined;
+}
+
+/** Runs the command, handing it the text on standard input, so no text is ever read as an option. */
+export function synthesizeSpeech(speech: SystemSpeech, text: string, file: string, timeoutMs = 20_000): Promise<{ voice: string }> {
+  return new Promise((resolve, reject) => {
+    const [cmd, args] = speech.command(file);
+    const proc = spawn(cmd, args, { stdio: ['pipe', 'ignore', 'pipe'] });
+    let stderr = '';
+    const timer = setTimeout(() => {
+      proc.kill('SIGKILL');
+      reject(new Error(`${speech.name} took too long.`));
+    }, timeoutMs);
+    proc.stderr?.on('data', (d: Buffer) => (stderr += d.toString()));
+    proc.on('error', (err) => {
+      clearTimeout(timer);
+      reject(new Error(`${speech.name} could not start: ${errorText(err)}`));
+    });
+    proc.on('exit', (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve({ voice: speech.name });
+      else reject(new Error(`${speech.name} failed (code ${code})${stderr.trim() ? `: ${stderr.trim().slice(0, 200)}` : ''}.`));
+    });
+    proc.stdin?.on('error', () => undefined); // the command went away first: its exit says why
+    proc.stdin?.end(text);
+  });
 }
 
 class WindowsPlayer implements Player {
@@ -191,7 +243,7 @@ type Command = (file: string, volume: number) => [string, string[]];
 
 function processCommand(): Command {
   if (process.platform === 'darwin') return (file, volume) => ['afplay', ['-v', volume.toFixed(2), file]];
-  const has = (cmd: string) => spawnSync('sh', ['-c', `command -v ${cmd}`]).status === 0;
+  const has = hasCommand;
   if (has('pw-play')) return (file, volume) => ['pw-play', [`--volume=${volume.toFixed(2)}`, file]];
   if (has('paplay')) return (file, volume) => ['paplay', [`--volume=${Math.round(volume * 65536)}`, file]];
   return (file) => ['aplay', ['-q', file]];
@@ -200,6 +252,8 @@ function processCommand(): Command {
 /** One player process per file, played in order. Not yet tested on macOS and Linux. */
 class ProcessPlayer implements Player {
   readonly streaming = false; // a new process per chunk would leave gaps: whole parts only
+  /** Set where the system has a voice of its own. */
+  synthesize?: (text: string, file: string) => Promise<{ voice: string }>;
   private items: { id: string; file: string }[] = [];
   private current?: { id: string; proc: ChildProcess; stopped: boolean };
   private paused = false;
