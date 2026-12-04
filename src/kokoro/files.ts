@@ -16,7 +16,8 @@ export const FILES = [
   { name: MODEL_FILE, size: 325_532_387, sha256: '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5' },
   { name: VOICES_FILE, size: 28_214_398, sha256: 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d' },
 ];
-export const DOWNLOAD_MB = Math.round(FILES.reduce((n, f) => n + f.size, 0) / 1e6);
+export const MODEL_BYTES = FILES.reduce((n, f) => n + f.size, 0);
+export const DOWNLOAD_MB = Math.round(MODEL_BYTES / 1e6);
 
 export interface KokoroFiles {
   folder: string;

@@ -2,7 +2,7 @@
 
 Rawi reads Claude Code's replies aloud, so you can listen instead of reading. It works with Claude Code in the VS Code panel and in a terminal, and it needs nothing installed besides the extension.
 
-It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several are free), or with **Kokoro**, a free voice that runs on your computer: no internet, no account, no credit.
+It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several are free), or with **Kokoro**, a free voice that runs on your computer: no account, no credit, and no internet once it is downloaded.
 
 *Rawi* (Arabic راوي) is "the narrator": in classical Arabic poetry the rāwī memorized a poet's verses and recited them.
 
@@ -22,14 +22,16 @@ It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several a
 - **Keeps your settings.** You choose the voice, model and speed (the pitch stays natural from 0.5× to 2×). Workspace settings give a project its own voice.
 
 ## Getting started
+Rawi needs one voice to start, and you can add the other later. Until one is set up, the **Replies** panel (Rawi icon in the activity bar) offers both, with what each needs.
+
 **With OpenRouter** (cloud voices):
 1. Create an API key at [openrouter.ai/keys](https://openrouter.ai/keys).
 2. Run **Rawi: Set OpenRouter API Key**. The key is kept in VS Code's secret storage, never in your settings. `OPENROUTER_API_KEY` works too.
 3. That's it. The default voice is free: `heygen/heygen-voice-1-turbo:free`, voice Nadine.
 
 **With Kokoro** (on your computer, free, offline):
-1. Run **Rawi: Set Up Local Voice (Kokoro)**. If [Read Aloud for Claude Code](https://marketplace.visualstudio.com/items?itemName=abdalrhman-attar.read-aloud-for-claude-code) already installed Kokoro, Rawi uses its copy. Otherwise it downloads Kokoro once (354 MB, checked against known checksums).
-2. Choose **As the Main Voice** (Kokoro reads every reply) or **As the Backup Voice** (OpenRouter reads, and Kokoro takes over when OpenRouter fails or is slow).
+1. Run **Rawi: Set Up Local Voice (Kokoro)**, or click **Download Kokoro** in the Replies panel. Rawi downloads Kokoro once, after asking: its engine (81 MB) and its model (354 MB), each checked against a known checksum. If [Read Aloud for Claude Code](https://marketplace.visualstudio.com/items?itemName=abdalrhman-attar.read-aloud-for-claude-code) already put the model on your computer, Rawi uses that copy and only downloads the engine.
+2. With no OpenRouter key, Kokoro becomes the voice at once. With a key, choose **As the Main Voice** (Kokoro reads every reply) or **As the Backup Voice** (OpenRouter reads, and Kokoro takes over when OpenRouter fails or is slow).
 
 Use **Rawi: Choose Model…** to switch between Kokoro and OpenRouter's speech models (free ones first; Kokoro stays in the list when you're offline), and **Rawi: Choose Voice…** to hear each voice as you move through the list.
 
@@ -66,24 +68,25 @@ All settings are under `rawi.*`. The main ones:
 | `rawi.fallbackAfter` | `3` | seconds to wait for OpenRouter before the backup voice reads; `0` means only when it fails. Kokoro is always waited for |
 | `rawi.kokoro.voice` | `af_heart` | Kokoro's voice (Heart, Read Aloud's voice) |
 | `rawi.kokoro.threads` | `4` | CPU threads Kokoro uses |
-| `rawi.kokoro.folder` | empty | where Kokoro's two files are; empty finds Read Aloud's copy or Rawi's own download |
+| `rawi.kokoro.folder` | empty | where Kokoro's two model files are; empty finds Read Aloud's copy or Rawi's own download |
 | `rawi.scope` | `workspace` | `all` follows every Claude Code session on the computer |
 
 ## Costs and privacy
 - **Cost:** free models and Kokoro cost nothing. Paid ones are only used once you allow them, and the model list shows what a typical reply would cost.
 - **What gets sent:** with OpenRouter, the text Rawi reads goes to OpenRouter and the voice's provider. Code blocks aren't sent by default. With Kokoro, nothing leaves your computer.
+- **What gets downloaded:** nothing until you set Kokoro up. Then its engine comes from the npm registry (ONNX Runtime and the phonemizer, as their authors published them) and its model from the kokoro-onnx release on GitHub.
 - **Kokoro's memory:** about 0.6 GB once loaded, up to about 1 GB after long sentences. Rawi stops it after 10 minutes unused. When you send Claude a prompt, it loads Kokoro again in one window, if the reply will be read on its own.
 - **Cache:** speech is cached on your computer (up to 100 MB), so replaying a reply costs no new request.
 - **Logs:** they record lengths and timings, never reply text or keys.
 
 ## Requirements
 - VS Code 1.90 or later.
-- Windows 10 or 11, x64; tested on Windows 11. Playback uses the system's own audio through a hidden PowerShell process.
-- This package is built for Windows x64, because it carries ONNX Runtime for Windows to run Kokoro. The code also has players for macOS (`afplay`) and Linux (`pw-play`, `paplay` or `aplay`), not tested or packaged yet.
+- **Windows 10 or 11:** tested on Windows 11, x64. Playback uses the system's own audio through a hidden PowerShell process.
+- **macOS and Linux:** not tested yet. The same package installs there, playback uses `afplay` on macOS and `pw-play`, `paplay` or `aplay` on Linux, and Kokoro's engine is downloaded for x64 and Arm. The backup voice is Windows' own, so set `rawi.fallback` to `kokoro` there. Reports are welcome in the [issues](https://github.com/znissou/rawi/issues).
 
 ## Credits
 - Finding finished replies in Claude Code's session files follows [Read Aloud for Claude Code](https://github.com/Abdalrhman-Attar/claude-voice) (MIT).
-- The local voice is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad (Apache-2.0), in the files of [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT). Rawi's text-to-phoneme step is ported from [kokoro-js](https://github.com/hexgrad/kokoro/tree/main/kokoro.js) (Apache-2.0) and uses eSpeak NG (GPL-3.0-or-later) through [phonemizer](https://github.com/xenova/phonemizer.js). Kokoro runs on [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
+- The local voice is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad (Apache-2.0), in the files of [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT). Rawi's text-to-phoneme step is ported from [kokoro-js](https://github.com/hexgrad/kokoro/tree/main/kokoro.js) (Apache-2.0) and uses eSpeak NG (GPL-3.0-or-later) through [phonemizer](https://github.com/xenova/phonemizer.js). Kokoro runs on [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). The phonemizer and ONNX Runtime are not in Rawi's package: Rawi downloads them from the npm registry when you set Kokoro up.
 - All third-party licences are in `THIRD-PARTY-NOTICES.md`, which comes with the extension.
 
 Rawi is an independent, unofficial project. It is not affiliated with or endorsed by Anthropic or OpenRouter.

@@ -166,7 +166,38 @@
     "viewsWelcome": [
       {
         "view": "rawi.replies",
-        "contents": "Claude Code's replies in this window's folders appear here as Claude answers. Click one to hear it.\n[Set OpenRouter API Key](command:rawi.setApiKey)\n[Choose Voice](command:rawi.chooseVoice)"
+        "contents": "Claude Code's replies in this window's folders appear here as Claude answers.",
+        "when": "!rawi.started"
+      },
+      {
+        "view": "rawi.replies",
+        "contents": "Rawi reads Claude Code's replies aloud. It needs a voice first: choose one below. You can add the other later.",
+        "when": "rawi.started && !rawi.canSpeak"
+      },
+      {
+        "view": "rawi.replies",
+        "contents": "Claude Code's replies in this window's folders appear here as Claude answers. Click one to hear it.\n[Choose Voice](command:rawi.chooseVoice)",
+        "when": "rawi.started && rawi.canSpeak"
+      },
+      {
+        "view": "rawi.replies",
+        "contents": "Cloud voices, from OpenRouter: dozens of speech models, several of them free. Needs an OpenRouter account and its API key.\n[Set OpenRouter API Key](command:rawi.setApiKey)",
+        "when": "rawi.started && !rawi.hasKey"
+      },
+      {
+        "view": "rawi.replies",
+        "contents": "Kokoro, a voice on this computer: free, no account, works offline. One-time download of about 435 MB.\n[Download Kokoro](command:rawi.setUpKokoro)",
+        "when": "rawi.started && rawi.kokoro == none"
+      },
+      {
+        "view": "rawi.replies",
+        "contents": "Kokoro, a voice on this computer: free, no account, works offline. Its model is already here; its engine is a one-time download of 81 MB.\n[Download Kokoro's Engine](command:rawi.setUpKokoro)",
+        "when": "rawi.started && rawi.kokoro == engine"
+      },
+      {
+        "view": "rawi.replies",
+        "contents": "Kokoro is already on this computer: free, and it works offline.\n[Use Kokoro](command:rawi.setUpKokoro)",
+        "when": "rawi.started && rawi.kokoro == ready && !rawi.canSpeak"
       }
     ],
     "menus": {
@@ -200,6 +231,16 @@
           "command": "rawi.setAutoRead",
           "when": "view == rawi.replies",
           "group": "settings@4"
+        },
+        {
+          "command": "rawi.setApiKey",
+          "when": "view == rawi.replies",
+          "group": "setup@1"
+        },
+        {
+          "command": "rawi.setUpKokoro",
+          "when": "view == rawi.replies",
+          "group": "setup@2"
         }
       ],
       "view/item/context": [
@@ -540,7 +581,7 @@
           "rawi.kokoro.folder": {
             "type": "string",
             "default": "",
-            "markdownDescription": "Folder holding `kokoro-v1.0.onnx` and `voices-v1.0.bin`. Empty: Read Aloud's copy in `~/.claude/kokoro` if there is one, else rawi's own download.",
+            "markdownDescription": "Folder holding `kokoro-v1.0.onnx` and `voices-v1.0.bin`. Empty: Read Aloud's copy in `~/.claude/kokoro` if there is one, else rawi's own download. Kokoro's engine is always rawi's own download.",
             "order": 10
           }
         }
@@ -552,7 +593,7 @@
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "package": "npm run typecheck && npm run test && node esbuild.mjs --production && vsce package --no-dependencies --target win32-x64"
+    "package": "npm run typecheck && node esbuild.mjs --production && npm run test && vsce package --no-dependencies"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",
@@ -560,12 +601,12 @@
     "@types/vscode": "1.90.0",
     "@vscode/vsce": "^3.9.2",
     "esbuild": "^0.24.2",
+    "onnxruntime-node": "1.21.0",
+    "phonemizer": "1.2.1",
     "typescript": "^5.9.3",
     "vitest": "^2.1.9"
   },
   "dependencies": {
-    "markdown-it": "^14.3.3",
-    "onnxruntime-node": "1.21.0",
-    "phonemizer": "1.2.1"
+    "markdown-it": "^14.3.3"
   }
 }

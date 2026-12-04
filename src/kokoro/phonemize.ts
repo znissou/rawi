@@ -1,12 +1,16 @@
-import { phonemize as espeak } from 'phonemizer';
-
 /**
  * English text to Kokoro phonemes, the way kokoro-js does it (kokoro-js by hexgrad and Xenova,
  * Apache-2.0, https://github.com/hexgrad/kokoro/tree/main/kokoro.js): normalize numbers, money,
  * years, times and titles; phonemize the text between punctuation with espeak-ng (the `phonemizer`
  * package, espeak-ng compiled to WebAssembly); keep the punctuation, which Kokoro uses for pauses;
  * then fix a few sounds. Checked against kokoro-onnx: same phonemes for the same sentence.
+ *
+ * The `phonemizer` package is not part of rawi: it is downloaded with Kokoro's engine, and its
+ * `phonemize` function is handed to `phonemize` below.
  */
+
+/** The `phonemizer` package's function: IPA phonemes for `text`, one string per clause. */
+export type Espeak = (text: string, language?: string) => Promise<string[]>;
 
 function splitNum(m: string): string {
   if (m.includes('.')) return m;
@@ -89,7 +93,7 @@ function sections(text: string): { punctuation: boolean; text: string }[] {
 }
 
 /** Phonemes for `text`; British English for Kokoro's b* voices, American otherwise. */
-export async function phonemize(text: string, british = false): Promise<string> {
+export async function phonemize(text: string, british: boolean, espeak: Espeak): Promise<string> {
   const lang = british ? 'en' : 'en-us';
   const parts = await Promise.all(sections(normalizeText(text)).map(async (s) =>
     s.punctuation ? s.text : (await espeak(s.text, lang)).join(' ')));

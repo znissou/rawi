@@ -11,10 +11,11 @@ import { Reply, ReplyStore } from './claude/store';
 import { TranscriptWatcher, WatchedReply, folderFilters } from './claude/watcher';
 import { config } from './config';
 import { expiryNotice, expiryText } from './engines/expiry';
-import { KOKORO, KokoroEngine } from './engines/kokoro';
+import { KOKORO, KokoroEngine, KokoroSetupError } from './engines/kokoro';
 import { OpenRouter, OpenRouterError, SpeechModel } from './engines/openrouter';
 import { SystemVoice } from './engines/systemVoice';
-import { DOWNLOAD_MB, downloadKokoro, findKokoro } from './kokoro/files';
+import { DOWNLOAD_MB, MODEL_BYTES, downloadKokoro, findKokoro } from './kokoro/files';
+import { ENGINE_BYTES, ENGINE_MB, downloadEngine, engineSupported, findEngine } from './kokoro/runtime';
 import { speakableText } from './text/speakable';
 import { pickAutoRead, pickModel, pickMute, pickSpeed, pickVoice } from './ui/pickers';
 import { RepliesView } from './ui/repliesView';
@@ -143,11 +144,13 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   const systemVoice = player.synthesize
     ? new SystemVoice((text, file) => player.synthesize!(text, file), tempDir)
     : undefined;
-  // Kokoro on this computer, in its own process (the files are Read Aloud's copy, or rawi's download).
+  // Kokoro on this computer, in its own process. Its model is Read Aloud's copy or rawi's download;
+  // its engine (ONNX Runtime and the phonemizer) is always rawi's download.
   const storageDir = ctx.globalStorageUri.fsPath;
   const kokoro = new KokoroEngine({
     workerPath: path.join(ctx.extensionPath, 'dist', 'kokoro-worker.js'),
     files: () => findKokoro(config.kokoroFolder, storageDir),
+    engine: () => findEngine(storageDir),
     threads: () => config.kokoroThreads,
     voice: () => config.kokoroVoice,
     speed: () => config.speed,
@@ -227,7 +230,8 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   // ---- errors: say what went wrong once a minute at most, with the fix one click away ----
   const lastShown = new Map<string, number>();
   function report(err: unknown, item: ReadItem, fellBack: boolean): void {
-    const kind = err instanceof OpenRouterError ? err.kind : err instanceof PaidModelError ? 'paid' : 'other';
+    const kind = err instanceof OpenRouterError ? err.kind : err instanceof PaidModelError ? 'paid'
+      : err instanceof KokoroSetupError ? 'kokoroSetup' : 'other';
     // A passing hiccup the backup voice covered is only logged; things to fix are shown.
     if (fellBack && ['rateLimit', 'network', 'server'].includes(kind)) return;
     if ((lastShown.get(kind) ?? 0) > Date.now() - 60_000) return;
@@ -235,7 +239,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
     const actions: Record<string, string[]> = {
       noKey: ['Set API Key'], auth: ['Set API Key'], credits: ['Choose Model'], notFound: ['Choose Model'],
       badRequest: ['Choose Voice', 'Choose Model'], format: ['Choose Model'], paid: ['Choose Model', 'Allow Paid Models'],
-      other: ['Show Log'],
+      kokoroSetup: ['Set Up Kokoro'], other: ['Show Log'],
     };
     const where = item.id.startsWith('sample:') ? 'the voice sample' : `"${item.title}"`;
     const message = fellBack
@@ -249,13 +253,41 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
         else if (choice === 'Choose Model') void vscode.commands.executeCommand('rawi.chooseModel');
         else if (choice === 'Choose Voice') void vscode.commands.executeCommand('rawi.chooseVoice');
         else if (choice === 'Allow Paid Models') void config.allowPaidModels();
+        else if (choice === 'Set Up Kokoro') void vscode.commands.executeCommand('rawi.setUpKokoro');
         else if (choice === 'Show Log') channel.show(true);
       });
   }
 
   // ---- UI ----
-  /** Kokoro needs no key; OpenRouter does. */
-  const canSpeak = () => config.engine === 'kokoro' || hasKey();
+  /**
+   * What Kokoro still needs on this computer. `engine`: its model is here (Read Aloud's copy, or from
+   * a rawi that still shipped the engine) and only the engine is missing. `none`: the model is missing.
+   */
+  type KokoroState = 'ready' | 'engine' | 'none' | 'unsupported';
+  function kokoroState(): KokoroState {
+    if (!engineSupported()) return 'unsupported';
+    if (!findKokoro(config.kokoroFolder, storageDir)) return 'none';
+    return findEngine(storageDir) ? 'ready' : 'engine';
+  }
+  /** What setting Kokoro up would download now, in MB. */
+  function kokoroDownloadMb(): number {
+    const bytes = (findKokoro(config.kokoroFolder, storageDir) ? 0 : MODEL_BYTES) + (findEngine(storageDir) ? 0 : ENGINE_BYTES);
+    return Math.round(bytes / 1e6);
+  }
+  /** Kokoro needs no key, but must be on this computer; OpenRouter needs a key. */
+  const canSpeak = () => (config.engine === 'kokoro' ? kokoro.available : hasKey());
+  /** What the Replies view's first screen offers follows these (package.json, viewsWelcome). */
+  function updateContext(): void {
+    void vscode.commands.executeCommand('setContext', 'rawi.started', true);
+    void vscode.commands.executeCommand('setContext', 'rawi.hasKey', hasKey());
+    void vscode.commands.executeCommand('setContext', 'rawi.canSpeak', canSpeak());
+    void vscode.commands.executeCommand('setContext', 'rawi.kokoro', kokoroState());
+  }
+  /** After a key or Kokoro was set up or removed. */
+  function voicesChanged(): void {
+    updateContext();
+    status?.update();
+  }
   status = new StatusBar({
     state: () => narrator.state,
     remote: () => shared.remote(),
@@ -269,34 +301,64 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
       : { id: config.model, info: modelInfo?.id === config.model ? modelInfo : undefined },
   });
 
-  /** Finds Kokoro's files (or downloads them), checks that it speaks, then asks how to use it. */
-  async function setUpKokoro(askHowToUse = true): Promise<boolean> {
+  /**
+   * Gets Kokoro onto this computer (its model, unless a copy is found, and its engine), checks that it
+   * speaks, then puts it to use. `askHowToUse` false: the caller decides how it is used. `confirmed`:
+   * the user already agreed to the download.
+   */
+  async function setUpKokoro(askHowToUse = true, confirmed = false): Promise<boolean> {
+    if (!engineSupported()) {
+      void vscode.window.showWarningMessage(
+        `Rawi: Kokoro can't run on this computer (${process.platform} ${process.arch}), because its engine, ONNX Runtime, isn't published for it. OpenRouter's voices work everywhere.`,
+        ...(hasKey() ? [] : ['Set API Key']))
+        .then((c) => c && vscode.commands.executeCommand('rawi.setApiKey'));
+      return false;
+    }
     let files = findKokoro(config.kokoroFolder, storageDir);
-    if (!files) {
-      const go = await vscode.window.showWarningMessage(
-        `Kokoro needs a one-time download of ${DOWNLOAD_MB} MB: the model and its voices, from the kokoro-onnx release on GitHub. After that it works offline.`,
-        { modal: true }, 'Download');
-      if (go !== 'Download') return false;
+    let engine = findEngine(storageDir);
+    if (!files || !engine) {
+      const needModel = !files;
+      const needEngine = !engine;
+      const engineText = 'its engine (ONNX Runtime and the phonemizer, from the npm registry)';
+      const modelText = 'its model and voices (from the kokoro-onnx release on GitHub)';
+      const what = needEngine && needModel
+        ? `${engineText.replace('(', `(${ENGINE_MB} MB: `)}, and ${modelText.replace('(', `(${DOWNLOAD_MB} MB, `)}`
+        : needEngine ? engineText : modelText;
+      if (!confirmed) {
+        const lead = needModel ? '' : "Kokoro's model is already on this computer. ";
+        const go = await vscode.window.showWarningMessage(
+          `${lead}Kokoro needs a one-time download of ${kokoroDownloadMb()} MB: ${what}. Every file is checked against a known checksum. After that Kokoro works offline.`,
+          { modal: true }, 'Download');
+        if (go !== 'Download') return false;
+      }
       try {
-        files = await vscode.window.withProgress(
+        await vscode.window.withProgress(
           { location: vscode.ProgressLocation.Notification, title: 'Rawi: downloading Kokoro', cancellable: true },
           async (progress, token) => {
             const abort = new AbortController();
             token.onCancellationRequested(() => abort.abort());
+            const total = (needEngine ? ENGINE_BYTES : 0) + (needModel ? MODEL_BYTES : 0);
             let shown = 0;
-            return downloadKokoro(storageDir, (done, total) => {
+            const report = (done: number) => {
               const pct = Math.floor((done / total) * 100);
               if (pct > shown) {
                 progress.report({ increment: pct - shown, message: `${Math.round(done / 1e6)} of ${Math.round(total / 1e6)} MB` });
                 shown = pct;
               }
-            }, abort.signal);
+            };
+            if (needEngine) engine = await downloadEngine(storageDir, (done) => report(done), abort.signal);
+            const before = needEngine ? ENGINE_BYTES : 0;
+            if (needModel) files = await downloadKokoro(storageDir, (done) => report(before + done), abort.signal);
           });
       } catch (err) {
-        void vscode.window.showErrorMessage(`Rawi: Kokoro couldn't be downloaded. ${errorText(err)}`);
+        voicesChanged();
+        void vscode.window.showErrorMessage(`Rawi: Kokoro couldn't be downloaded. ${errorText(err)}`, 'Try Again')
+          .then((c) => c && setUpKokoro(askHowToUse, true));
         return false;
       }
+      voicesChanged();
     }
+    if (!files || !engine) return false;
     try {
       const ms = await vscode.window.withProgress(
         { location: vscode.ProgressLocation.Notification, title: 'Rawi: starting Kokoro…' },
@@ -307,8 +369,21 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
       return false;
     }
     if (!askHowToUse) return true;
-    const where = files.source === 'readAloud' ? "Read Aloud's copy in ~/.claude/kokoro, so nothing was downloaded"
-      : files.source === 'setting' ? files.folder : 'its own download';
+    const chooseVoice = (c?: string) => c && vscode.commands.executeCommand('rawi.chooseVoice');
+    // Already in use (its engine was missing): nothing to ask.
+    if (config.engine === 'kokoro' || config.fallback === 'kokoro') {
+      const role = config.engine === 'kokoro' ? 'the main voice' : 'the backup voice';
+      void vscode.window.showInformationMessage(`Rawi: Kokoro is ready. It is ${role}.`, 'Choose Voice').then(chooseVoice);
+      return true;
+    }
+    // No OpenRouter key: Kokoro is the only voice there is.
+    if (!hasKey()) {
+      await config.set('engine', 'kokoro');
+      void vscode.window.showInformationMessage('Rawi: Kokoro is ready, and reads your replies from now on.', 'Choose Voice').then(chooseVoice);
+      return true;
+    }
+    const where = files.source === 'readAloud' ? "Read Aloud's copy of the model in ~/.claude/kokoro"
+      : files.source === 'setting' ? `the model in ${files.folder}` : 'its own download';
     const main = 'As the Main Voice';
     const backup = 'As the Backup Voice';
     const pick = await vscode.window.showInformationMessage(
@@ -357,6 +432,23 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   const toItem = (r: Reply): ReadItem => ({ id: r.id, title: r.title || 'Claude Code reply', markdown: r.text });
   let toldAboutKey = false;
 
+  /** Offers the two ways to get a voice, with what each needs. */
+  function offerVoices(lead: string, later = false): void {
+    const state = kokoroState();
+    const key = 'Set OpenRouter Key';
+    const local = state === 'ready' ? 'Use Kokoro' : 'Download Kokoro';
+    const kokoroText = state === 'unsupported' ? ''
+      : state === 'ready' ? ' Or use Kokoro, which is already on this computer: free, and it works offline.'
+        : ` Or download Kokoro, a voice that runs on this computer: free, no account, works offline (${kokoroDownloadMb()} MB, once).`;
+    const buttons = [...(hasKey() ? [] : [key]), ...(state === 'unsupported' ? [] : [local]), ...(later ? ['Later'] : [])];
+    const keyText = hasKey() ? '' : ' add an OpenRouter API key for its cloud voices (several are free).';
+    void vscode.window.showInformationMessage(`${lead}${keyText}${hasKey() ? kokoroText.replace(/^ Or (.)/, (_m, c: string) => ` ${c.toUpperCase()}`) : kokoroText}`, ...buttons)
+      .then((c) => {
+        if (c === key) void vscode.commands.executeCommand('rawi.setApiKey');
+        else if (c === local) void vscode.commands.executeCommand('rawi.setUpKokoro');
+      });
+  }
+
   /**
    * Reads `item` in this window, with one voice for all windows. `asked`: the user just asked for it,
    * so it interrupts what's being read, here or in another window. Otherwise (auto-read) it follows
@@ -386,10 +478,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
     status?.flashNewReply();
     if (auto && !canSpeak() && !toldAboutKey) {
       toldAboutKey = true;
-      void vscode.window.showInformationMessage(
-        'Claude Code finished a reply. To hear it, set an OpenRouter API key, or set up Kokoro, a free voice that runs on this computer.',
-        'Set API Key', 'Use Local Voice')
-        .then((c) => c && vscode.commands.executeCommand(c === 'Set API Key' ? 'rawi.setApiKey' : 'rawi.setUpKokoro'));
+      offerVoices('Claude Code finished a reply. To hear it, choose a voice:');
     }
   }
 
@@ -495,7 +584,12 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   });
   command('rawi.setAutoRead', () => pickAutoRead());
   command('rawi.mute', () => pickMute(ctx.globalState, () => status?.update()));
-  command('rawi.chooseModel', () => pickModel(openrouter, { available: () => kokoro.available, setUp: () => setUpKokoro(false) }));
+  command('rawi.chooseModel', () => pickModel(openrouter, {
+    available: () => kokoro.available,
+    supported: () => engineSupported(),
+    downloadMb: kokoroDownloadMb,
+    setUp: () => setUpKokoro(false),
+  }));
   // Voice samples take the voice like any reading the user asks for.
   const samples = {
     read: (item: ReadItem) => void speak(item, true),
@@ -534,14 +628,14 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
       storedKey = key;
       void vscode.window.showWarningMessage(`Rawi: key saved, but it couldn't be checked now (${errorText(err)}).`);
     }
-    status?.update();
+    voicesChanged();
   });
   command('rawi.removeApiKey', async () => {
     const yes = 'Remove';
     if (await vscode.window.showWarningMessage('Remove the OpenRouter API key from VS Code?', { modal: true }, yes) !== yes) return;
     await ctx.secrets.delete(KEY_SECRET);
     storedKey = undefined;
-    status?.update();
+    voicesChanged();
   });
 
   // ---- keeping up with changes ----
@@ -549,7 +643,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
     ctx.secrets.onDidChange(async (e) => {
       if (e.key !== KEY_SECRET) return;
       storedKey = await ctx.secrets.get(KEY_SECRET);
-      status?.update();
+      voicesChanged();
     }),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (!e.affectsConfiguration('rawi')) return;
@@ -559,7 +653,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
         void refreshModelInfo();
         void checkExpiry();
       }
-      status?.update();
+      voicesChanged();
     }),
     vscode.workspace.onDidChangeWorkspaceFolders(() => startWatcher()),
   );
@@ -574,12 +668,22 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   ctx.subscriptions.push({ dispose: () => clearInterval(expiryTimer) });
   log.info(`Rawi ${ctx.extension.packageJSON.version} started; following ${projectsDir}.`);
 
-  if (!canSpeak() && !ctx.globalState.get('rawi.welcomed')) {
+  updateContext();
+  // Kokoro was set up by a rawi that shipped its engine: ask once, in one window, before downloading it.
+  // These users know rawi, so they get this instead of the first-run offer.
+  const usesKokoro = config.engine === 'kokoro' || config.fallback === 'kokoro';
+  if (usesKokoro && kokoroState() === 'engine') {
     void ctx.globalState.update('rawi.welcomed', true);
-    void vscode.window.showInformationMessage(
-      'Rawi reads Claude Code\'s replies aloud. Add an OpenRouter API key for its cloud voices, or set up Kokoro, a free voice that runs on this computer.',
-      'Set API Key', 'Use Local Voice', 'Later')
-      .then((c) => c && c !== 'Later' && vscode.commands.executeCommand(c === 'Set API Key' ? 'rawi.setApiKey' : 'rawi.setUpKokoro'));
+    if (!ctx.globalState.get('rawi.engineAsked') && claim('engine-asked')) {
+      void ctx.globalState.update('rawi.engineAsked', true);
+      void vscode.window.showInformationMessage(
+        `Rawi no longer carries Kokoro's engine in its package: it is downloaded once (${ENGINE_MB} MB), so the same small package works on Windows, macOS and Linux. Kokoro can't read until then.`,
+        'Download', 'Later')
+        .then((c) => c === 'Download' && setUpKokoro(true, true));
+    }
+  } else if (!canSpeak() && !ctx.globalState.get('rawi.welcomed')) {
+    void ctx.globalState.update('rawi.welcomed', true);
+    offerVoices("Rawi reads Claude Code's replies aloud. To start, choose a voice:", true);
   }
 
   cleanup = () => {

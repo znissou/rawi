@@ -10,12 +10,6 @@ below, under these licences.
 | [markdown-it](https://github.com/markdown-it/markdown-it) | 14.3.3 | MIT | bundled in `dist/extension.js`; turns replies into speakable text |
 | [linkify-it](https://github.com/markdown-it/linkify-it), [mdurl](https://github.com/markdown-it/mdurl), [uc.micro](https://github.com/markdown-it/uc.micro), [punycode.js](https://github.com/mathiasbynens/punycode.js) | 5.0.2, 2.1.0, 2.1.0, 2.3.1 | MIT | bundled in `dist/extension.js`, used by markdown-it |
 | [entities](https://github.com/fb55/entities) | 4.5.0 | BSD-2-Clause | bundled in `dist/extension.js`, used by markdown-it |
-| [phonemizer](https://github.com/xenova/phonemizer.js) | 1.2.1 | Apache-2.0 | bundled in `dist/kokoro-worker.js`; turns text into phonemes for Kokoro |
-| [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | as built into phonemizer 1.2.1 | GPL-3.0-or-later | inside phonemizer, compiled to WebAssembly, so also in `dist/kokoro-worker.js` |
-| [ONNX Runtime](https://github.com/microsoft/onnxruntime) (onnxruntime-node, onnxruntime-common) | 1.21.0 | MIT | `dist/node_modules`; runs the Kokoro model. ONNX Runtime's own third-party notices: [ThirdPartyNotices.txt](https://github.com/microsoft/onnxruntime/blob/v1.21.0/ThirdPartyNotices.txt) |
-
-eSpeak NG's source code is at https://github.com/espeak-ng/espeak-ng, and the WebAssembly build
-phonemizer uses is made by https://github.com/xenova/phonemizer.js.
 
 ## Adapted in rawi's source code
 
@@ -29,11 +23,16 @@ phonemizer uses is made by https://github.com/xenova/phonemizer.js.
 - [Read Aloud for Claude Code](https://github.com/Abdalrhman-Attar/claude-voice), MIT: how rawi
   finds finished replies. Its notice is below.
 
-## Downloaded on request, not in the package
+## Downloaded when you set up Kokoro, not in the package
 
-- The [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voice model, by hexgrad, Apache-2.0,
-  in the files of kokoro-onnx's `model-files-v1.0` release (`kokoro-v1.0.onnx`, `voices-v1.0.bin`).
-  Rawi uses Read Aloud's copy when there is one, and downloads them only when you ask.
+Rawi downloads these only when you ask for Kokoro, and never distributes them itself.
+
+| Component | Version | Licence | From |
+|---|---|---|---|
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) (onnxruntime-node, onnxruntime-common) | 1.21.0 | MIT | the npm registry; runs the Kokoro model. ONNX Runtime's own third-party notices: [ThirdPartyNotices.txt](https://github.com/microsoft/onnxruntime/blob/v1.21.0/ThirdPartyNotices.txt) |
+| [phonemizer](https://github.com/xenova/phonemizer.js) | 1.2.1 | Apache-2.0 | the npm registry; turns text into phonemes for Kokoro |
+| [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | as built into phonemizer 1.2.1 | GPL-3.0-or-later | inside phonemizer, compiled to WebAssembly. Its source code is at https://github.com/espeak-ng/espeak-ng |
+| [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) voice model, by hexgrad | v1.0 | Apache-2.0 | kokoro-onnx's `model-files-v1.0` release on GitHub (`kokoro-v1.0.onnx`, `voices-v1.0.bin`). Rawi uses Read Aloud's copy when there is one |
 
 ## Licence texts
 

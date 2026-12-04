@@ -2,14 +2,17 @@ import { fork } from 'child_process';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { phonemize as espeak } from 'phonemizer';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { KokoroEngine } from '../src/engines/kokoro';
+import { KokoroEngine, KokoroSetupError } from '../src/engines/kokoro';
 import { normalizeText, phonemize } from '../src/kokoro/phonemize';
 import { VoicePack, describeVoice, englishVoice } from '../src/kokoro/voices';
 
 const KOKORO = path.join(os.homedir(), '.claude', 'kokoro');
 const hasKokoro = fs.existsSync(path.join(KOKORO, 'kokoro-v1.0.onnx')) && fs.existsSync(path.join(KOKORO, 'voices-v1.0.bin'));
 const WORKER = path.join(__dirname, '..', 'dist', 'kokoro-worker.js');
+/** Stands in for the engine folder rawi downloads: this project's own node_modules has both packages. */
+const ENGINE = path.join(__dirname, '..');
 
 describe('Kokoro text', () => {
   it('says numbers, money, years and times the way Kokoro expects', () => {
@@ -21,9 +24,9 @@ describe('Kokoro text', () => {
 
   it('gives the same phonemes as kokoro-onnx (the Python Kokoro Read Aloud uses)', async () => {
     // From kokoro-onnx 0.6.1's Tokenizer.phonemize on this sentence (2026-11-09).
-    expect(await phonemize('Done. I fixed the transcript watcher, and all the tests pass.'))
+    expect(await phonemize('Done. I fixed the transcript watcher, and all the tests pass.', false, espeak))
       .toBe('dˈʌn. aɪ fˈɪkst ðə tɹˈænskɹɪpt wˈɑːtʃɚ, ænd ˈɔːl ðə tˈɛsts pˈæs.');
-    expect(await phonemize('Want me to package it and install it in your VS Code?'))
+    expect(await phonemize('Want me to package it and install it in your VS Code?', false, espeak))
       .toBe('wˈɔnt mˌiː tə pˈækɪdʒ ɪt ænd ɪnstˈɔːl ɪɾ ɪn jʊɹ vˌiːˈɛs kˈoʊd?');
   });
 
@@ -75,10 +78,11 @@ describe('Kokoro engine (stand-in worker)', () => {
   });
   afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-  function engine(log: string[] = [], idleMs?: number, model = 'model.onnx'): KokoroEngine {
+  function engine(log: string[] = [], idleMs?: number, model = 'model.onnx', engineDir: string | null = dir): KokoroEngine {
     const e = new KokoroEngine({
       workerPath: path.join(dir, 'worker.js'),
       files: () => ({ folder: dir, model: path.join(dir, model), voices: path.join(dir, 'voices.bin'), source: 'setting' }),
+      engine: () => engineDir ?? undefined,
       threads: () => 1,
       voice: () => 'af_heart',
       speed: () => 1,
@@ -117,6 +121,12 @@ describe('Kokoro engine (stand-in worker)', () => {
     expect(await firstAudio(e)).toBeLessThan(250);
   });
 
+  it("doesn't start without its engine, and says Kokoro needs setting up", async () => {
+    const e = engine([], undefined, 'model.onnx', null);
+    expect(e.available).toBe(false);
+    await expect(e.stream('Hello.', item, new AbortController().signal, () => undefined)).rejects.toBeInstanceOf(KokoroSetupError);
+  });
+
   it('tries again after Kokoro failed to load', async () => {
     fs.writeFileSync(path.join(dir, 'fails-once.onnx.fail'), '');
     const e = engine([], undefined, 'fails-once.onnx');
@@ -145,7 +155,7 @@ describe.skipIf(!hasKokoro || !fs.existsSync(WORKER))('Kokoro worker (built)', (
         proc.on('message', (m: Record<string, unknown>) => (m.type === type ? resolve(m) : m.type === 'error' && reject(new Error(String(m.message)))));
       });
       const ready = reply('ready');
-      proc.send({ type: 'init', model: path.join(KOKORO, 'kokoro-v1.0.onnx'), voices: path.join(KOKORO, 'voices-v1.0.bin'), threads: 4 });
+      proc.send({ type: 'init', model: path.join(KOKORO, 'kokoro-v1.0.onnx'), voices: path.join(KOKORO, 'voices-v1.0.bin'), threads: 4, engine: ENGINE });
       const r = await ready;
       expect(r.voices).toContain('af_heart');
       const audio = reply('audio');
