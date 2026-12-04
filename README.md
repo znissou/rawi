@@ -1,10 +1,18 @@
 # Rawi — Read Aloud for Claude Code
 
-Rawi reads Claude Code's replies aloud, so you can listen instead of reading. It works with Claude Code in the VS Code panel and in a terminal, and it needs nothing installed besides the extension.
+Rawi reads Claude Code's replies aloud in VS Code, with dozens of [OpenRouter](https://openrouter.ai) speech models (ElevenLabs, Gemini, Speechify and more) on one API key. Free voices come first, and speech starts a second or two after Claude finishes. **Kokoro**, a free voice that runs on your computer, works offline with no account.
 
-It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several are free), or with **Kokoro**, a free voice that runs on your computer: no account, no credit, and no internet once it is downloaded.
+![Rawi reading a reply: the Replies list on the left, and the status-bar button with its controls](docs/images/reading.png)
+
+It works with Claude Code in the VS Code panel and in a terminal, and it needs nothing installed besides the extension.
 
 *Rawi* (Arabic راوي) is "the narrator": in classical Arabic poetry the rāwī memorized a poet's verses and recited them.
+
+## Why Rawi
+- **One key, many voices.** OpenRouter carries speech models from ElevenLabs, Google, Speechify, Microsoft, MiniMax, xAI and others, and one OpenRouter key reaches all of them. Trying another provider's voice is a pick in a list, not a new account. Rawi loads the list live, puts the free models first, and doesn't use a paid one until you allow it.
+- **Speech starts in a second or two.** Rawi fetches a reply's first sentence on its own and plays it while it is still arriving. Measured on a 13th-gen Core i5 laptop with Windows 11, from the reply being written to the first sound: 1.2 to 2 s with HeyGen's free voice on OpenRouter, and 0.6 to 2 s with Kokoro, which gets ready while Claude works. Both depend on the first sentence: a long one takes longer, and Kokoro needed about 2 s for one of 90 characters. A cloud voice's start also depends on its provider and your connection.
+
+![The model list: Kokoro on this computer, then OpenRouter's free models, then the paid ones](docs/images/models.png)
 
 ## What it does
 - **Reads each reply when Claude finishes a turn:** only the final answer, the text after Claude's last tool call.
@@ -15,7 +23,7 @@ It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several a
   - File paths become file names ("player.ts, line 42").
   - Links become their text, and tables are summarized.
   - Emoji are dropped, and symbols and units are said as words.
-- **Starts fast.** The first sentence is fetched on its own, and Rawi plays it while the voice is still sending it, so speech starts about a second after Claude finishes (about 0.6 s with Kokoro, which gets ready while Claude works). The rest follows without gaps.
+- **Starts fast.** The first sentence is fetched on its own, and Rawi plays it while the voice is still sending it, so speech starts a second or two after Claude finishes. Kokoro gets ready while Claude works. The rest follows without gaps.
 - **Works offline.** Kokoro runs on your computer, as the main voice or as the backup for OpenRouter. It has 28 English voices, American and British.
 - **Never silent.** If the main voice fails, or the OpenRouter voice sends nothing for 3 s, a backup voice reads the rest of that reply: Kokoro, when you set it up as the backup, or else the system's own voice (Windows', macOS's, or eSpeak NG on Linux). The next reply tries the main voice again.
 - **Warns before a free voice ends.** Free models come and go. Rawi warns three days before yours stops being free, and offers the model list.
@@ -23,6 +31,8 @@ It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several a
 
 ## Getting started
 Rawi needs one voice to start, and you can add the other later. The first time it starts without a voice, Rawi opens a **Get Started** walkthrough: choose a voice, pick the voice and the speed, choose when Rawi reads, then hear a sample reply. **Rawi: Get Started** opens it again at any time. Until a voice is set up, the **Replies** panel (Rawi icon in the activity bar) offers both too, with what each needs.
+
+![The Get Started walkthrough: an OpenRouter key or Kokoro, then the voice, the speed and when to read](docs/images/get-started.png)
 
 **With OpenRouter** (cloud voices):
 1. Create an API key at [openrouter.ai/keys](https://openrouter.ai/keys).

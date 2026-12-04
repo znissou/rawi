@@ -1,6 +1,7 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
+The first version for the VS Code Marketplace and Open VSX.
 - **A Get Started walkthrough.** It opens the first time Rawi starts without a voice, and at any time with **Rawi: Get Started**, also in the Replies panel's "…" menu. Its steps: choose a voice (an OpenRouter key or Kokoro, with what each needs), pick the voice and the speed, choose when Rawi reads, and hear a sample reply, shown next to what Rawi reads from it.
   - **Rawi: Read a Sample Reply** reads that sample at any time.
   - When another extension that can read Claude Code's replies aloud is turned on, a step says so and shows it in the Extensions view, so you can keep a reply from being read by two voices. Rawi changes nothing itself.
