@@ -16,8 +16,9 @@ export const SAMPLE_REPLY = [
 ].join('\n');
 
 /**
- * Extensions that also read Claude Code's replies aloud on their own (VS Code Marketplace, checked
- * 2026-12-04). With one of them turned on next to rawi, every reply is read by two voices.
+ * Extensions whose Marketplace page says they can read Claude Code's replies aloud (checked
+ * 2026-12-04, by their descriptions only: whether each reads every reply by default was not tested).
+ * With one of them reading next to rawi, a reply is read by two voices.
  */
 export const OTHER_READERS = [
   'abdalrhman-attar.read-aloud-for-claude-code',

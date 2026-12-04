@@ -295,8 +295,8 @@
           },
           {
             "id": "otherReader",
-            "title": "Turn off the other reader",
-            "description": "Another extension that reads Claude Code's replies aloud is turned on, so every reply would be read by two voices at once. Disable or uninstall it.\n[Show the Other Reader](command:rawi.showOtherReaders)",
+            "title": "Another reader is turned on",
+            "description": "Another extension that can read Claude Code's replies aloud is turned on. If you hear two voices on a reply, turn its reading off in its own settings, or disable it. Some readers also add a Claude Code plugin or a background voice server, which can keep reading after the extension is disabled.\n[Show the Other Reader](command:rawi.showOtherReaders)",
             "media": {
               "markdown": "media/walkthrough/other-reader.md"
             },

@@ -287,7 +287,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   }
   /** Kokoro needs no key, but must be on this computer; OpenRouter needs a key. */
   const canSpeak = () => (config.engine === 'kokoro' ? kokoro.available : hasKey());
-  /** Other extensions that read Claude Code's replies aloud and are turned on (disabled ones aren't listed). */
+  /** Other extensions that can read Claude Code's replies aloud and are turned on (disabled ones aren't listed). */
   const readersHere = () => otherReaders(vscode.extensions.all.map((e) => e.id));
   /** What the Replies view's first screen and the walkthrough offer follows these (package.json). */
   function updateContext(): void {
@@ -648,7 +648,7 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
   command('rawi.showOtherReaders', () => {
     const ids = readersHere();
     if (!ids.length) {
-      void vscode.window.showInformationMessage("Rawi: no other extension that reads Claude Code's replies aloud is turned on.");
+      void vscode.window.showInformationMessage("Rawi: no other extension known to read Claude Code's replies aloud is turned on.");
       return;
     }
     void vscode.commands.executeCommand('workbench.extensions.action.showExtensionsWithIds', ids);
@@ -732,8 +732,8 @@ export async function activate(ctx: vscode.ExtensionContext): Promise<void> {
         'Download', 'Later')
         .then((c) => c === 'Download' && setUpKokoro(true, true));
     }
-  } else if (!canSpeak() && !ctx.globalState.get('rawi.welcomed') && claim('welcomed')) {
-    // The first run, in one window: the walkthrough, which VS Code also opens itself after an install
+  } else if (!canSpeak() && !ctx.globalState.get('rawi.welcomed') && claim(`welcomed:${storageDir}`)) {
+    // The first run, in one window of this editor: the walkthrough, which VS Code also opens itself after an install
     // from the Extensions view (the same tab). People who turned that off get a notification instead.
     void ctx.globalState.update('rawi.welcomed', true);
     if (vscode.workspace.getConfiguration('workbench').get<boolean>('welcomePage.walkthroughs.openOnInstall', true)) void openWalkthrough();
