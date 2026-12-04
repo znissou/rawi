@@ -474,8 +474,8 @@
               "none"
             ],
             "enumDescriptions": [
-              "Windows' own voice reads instead (Windows only for now).",
-              "Kokoro on this computer reads instead, or Windows' voice if Kokoro can't.",
+              "The system's own voice reads instead: Windows' voice, macOS's voice, or eSpeak NG on Linux when it is installed.",
+              "Kokoro on this computer reads instead, or the system's voice if Kokoro can't.",
               "No backup: if the voice fails, rawi tells you and stays quiet."
             ],
             "default": "systemVoice",

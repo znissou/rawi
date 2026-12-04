@@ -3,3 +3,4 @@ dist/
 out/
 *.vsix
 desktop.ini
+.kokoro-e2e/

@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # The backup voice on Linux; macOS and Windows have their own.
+      - name: Install eSpeak NG
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng
+      # onnxruntime-node is only a test dependency here. On Linux its install script also fetches
+      # GPU libraries, which rawi doesn't use and which are no longer published for this version.
+      - run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      - run: npm run typecheck
+      - run: node esbuild.mjs --production
+      # Kokoro's engine and model, as rawi downloads them (435 MB), kept between runs.
+      - uses: actions/cache@v4
+        with:
+          path: .kokoro-e2e
+          key: kokoro-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('src/kokoro/runtime.ts', 'src/kokoro/files.ts') }}
+      # The unit tests, plus Kokoro downloaded and speaking on this system (test/engine.e2e.test.ts).
+      - run: npm test
+        env:
+          RAWI_E2E: '1'
+          RAWI_E2E_DIR: .kokoro-e2e
+      - name: Package
+        if: runner.os == 'Linux'
+        run: npx vsce package --no-dependencies --out rawi.vsix
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: rawi-vsix
+          path: rawi.vsix
+          retention-days: 14

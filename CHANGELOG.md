@@ -4,7 +4,8 @@
 - **One small package for Windows, macOS and Linux.** Rawi no longer carries Kokoro's engine (ONNX Runtime and the phonemizer): it downloads it when you set Kokoro up, 81 MB once, from the npm registry, with each package checked against its published checksum. The package went from 15.6 MB, for Windows x64 only, to 0.2 MB for every system.
   - **If you already use Kokoro,** Rawi asks once before downloading the engine. Kokoro can't read until then; your model files stay where they are.
   - eSpeak NG (GPL), which the phonemizer contains, is no longer distributed with Rawi.
-  - macOS and Linux are not tested yet.
+  - macOS and Linux are a preview: automated checks download Kokoro and make speech on both, but nobody has listened to Rawi on them yet.
+- **A backup voice on macOS and Linux.** It was Windows' own voice only. On macOS it is now the system's voice (`say`), and on Linux eSpeak NG when it is installed.
 - **The Replies panel says what to do first.** With no voice set up, it offers the two ways to get one, with what each needs: **Set OpenRouter API Key** for the cloud voices, or **Download Kokoro** for a free voice on your computer. Once one works, the panel still offers the other. Before, it showed "Set OpenRouter API Key" and "Choose Voice" in every case.
   - Setting Kokoro up without an OpenRouter key makes it the voice at once, with no further question.
   - The panel's "…" menu has **Set OpenRouter API Key** and **Set Up Local Voice (Kokoro)**.
