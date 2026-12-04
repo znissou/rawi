@@ -5,6 +5,14 @@
   "version": "0.3.3",
   "publisher": "rawi",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/znissou/rawi.git"
+  },
+  "homepage": "https://github.com/znissou/rawi#readme",
+  "bugs": {
+    "url": "https://github.com/znissou/rawi/issues"
+  },
   "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.90.0"
@@ -135,33 +143,6 @@
         "command": "rawi.setUpKokoro",
         "title": "Set Up Local Voice (Kokoro)",
         "category": "Rawi"
-      }
-    ],
-    "keybindings": [
-      {
-        "command": "rawi.readLastReply",
-        "key": "ctrl+alt+p",
-        "mac": "ctrl+cmd+p"
-      },
-      {
-        "command": "rawi.pauseResume",
-        "key": "ctrl+alt+,",
-        "mac": "ctrl+cmd+,"
-      },
-      {
-        "command": "rawi.stop",
-        "key": "ctrl+alt+.",
-        "mac": "ctrl+cmd+."
-      },
-      {
-        "command": "rawi.skipForward",
-        "key": "ctrl+alt+/",
-        "mac": "ctrl+cmd+/"
-      },
-      {
-        "command": "rawi.skipBack",
-        "key": "ctrl+alt+b",
-        "mac": "ctrl+cmd+b"
       }
     ],
     "viewsContainers": {
@@ -424,7 +405,8 @@
           "rawi.openrouter.allowPaid": {
             "type": "boolean",
             "default": false,
-            "description": "Allow paid OpenRouter models. While off, rawi only uses free ones.",
+            "scope": "application",
+            "description": "Allow paid OpenRouter models. While off, rawi only uses free ones. Only your user settings count: a project's workspace settings can't turn this on.",
             "order": 3
           },
           "rawi.speed": {
@@ -570,7 +552,7 @@
     "watch": "node esbuild.mjs --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "package": "npm run typecheck && npm run test && node esbuild.mjs --production && vsce package --no-dependencies --allow-missing-repository --target win32-x64"
+    "package": "npm run typecheck && npm run test && node esbuild.mjs --production && vsce package --no-dependencies --target win32-x64"
   },
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",

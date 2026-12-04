@@ -21,7 +21,11 @@ describe('OpenRouter', () => {
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://openrouter.ai/api/v1/audio/speech');
     expect(JSON.parse(String(init.body))).toEqual({ model: 'heygen/heygen-voice-1-turbo:free', voice: 'nadine', input: 'Hello.', response_format: 'pcm' });
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer sk-or-test');
+    expect(init.headers).toMatchObject({
+      Authorization: 'Bearer sk-or-test',
+      'HTTP-Referer': 'https://github.com/znissou/rawi',
+      'X-OpenRouter-Title': 'Rawi',
+    });
   });
 
   it('asks for the model\'s own voice when no voice is set', async () => {

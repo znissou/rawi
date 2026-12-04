@@ -8,8 +8,8 @@ It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several a
 
 ## What it does
 - **Reads each reply when Claude finishes a turn:** only the final answer, the text after Claude's last tool call.
-- **Or only when you ask:** use the ▶ button in the status bar, click a reply in the **Replies** list (Rawi icon in the activity bar), or press `Ctrl+Alt+P`.
-- **One voice across VS Code windows.** The status-bar button shows the auto-read mode ("Rawi: auto", "Rawi: when away", "Rawi: manual") and what any window is reading ("Rawi 2/4 · other window"). Its controls and keys work on that reading, and a reading you ask for takes over from another window's.
+- **Or only when you ask:** use the ▶ button in the status bar, click a reply in the **Replies** list (Rawi icon in the activity bar), or run **Rawi: Read Last Reply**, on a key of your choice.
+- **One voice across VS Code windows.** The status-bar button shows the auto-read mode ("Rawi: auto", "Rawi: when away", "Rawi: manual") and what any window is reading ("Rawi 2/4 · other window"). Its controls work on that reading, and a reading you ask for takes over from another window's.
 - **Reads for the ear.**
   - Code blocks are announced ("TypeScript code, 12 lines"), not read out.
   - File paths become file names ("player.ts, line 42").
@@ -34,14 +34,16 @@ It speaks with a cloud voice from [OpenRouter](https://openrouter.ai) (several a
 Use **Rawi: Choose Model…** to switch between Kokoro and OpenRouter's speech models (free ones first; Kokoro stays in the list when you're offline), and **Rawi: Choose Voice…** to hear each voice as you move through the list.
 
 ## Controls
-| | Keys (macOS) | Also |
+| | Command | Also |
 |---|---|---|
-| Read last reply | `Ctrl+Alt+P` (`Ctrl+Cmd+P`) | the status bar when idle |
-| Pause / resume | `Ctrl+Alt+,` (`Ctrl+Cmd+,`) | the status bar while reading |
-| Stop | `Ctrl+Alt+.` (`Ctrl+Cmd+.`) | |
-| Skip forward / back | `Ctrl+Alt+/`, `Ctrl+Alt+B` | |
+| Read last reply | **Rawi: Read Last Reply** | the status bar when idle, or ▶ on a reply in the Replies list |
+| Pause / resume | **Rawi: Pause or Resume** | the status bar while reading |
+| Stop | **Rawi: Stop** | |
+| Skip forward / back | **Rawi: Skip Forward**, **Rawi: Skip Back** | |
 
 Reading also stops on its own when you send Claude a new prompt.
+
+**Keys:** Rawi sets no keyboard shortcuts, so it never takes a key you already use. Ctrl+Alt, the usual choice, is the AltGr key on many keyboard layouts, where it types characters such as `{` or `@`. To give a command a key, open **Keyboard Shortcuts** (`Ctrl+K Ctrl+S`), search for "Rawi" and set one. In `keybindings.json` the commands are `rawi.readLastReply`, `rawi.pauseResume`, `rawi.stop`, `rawi.skipForward` and `rawi.skipBack`.
 
 More in the Command Palette, under **Rawi:**
 - Read Selection Aloud, also in the editor's context menu.
@@ -59,7 +61,7 @@ All settings are under `rawi.*`. The main ones:
 | `rawi.read.codeBlocks` | `announce` | or `skip`, `read` |
 | `rawi.speed` | `1` | 0.5 to 2 |
 | `rawi.engine` | `openrouter` | the main voice: `openrouter`, or `kokoro` on this computer |
-| `rawi.openrouter.allowPaid` | `false` | paid models are refused until you allow them |
+| `rawi.openrouter.allowPaid` | `false` | paid models are refused until you allow them in your user settings; a project's workspace settings can't |
 | `rawi.fallback` | `systemVoice` | the backup voice when the main voice fails or is slow: `systemVoice` (Windows' voice), `kokoro`, or `none` |
 | `rawi.fallbackAfter` | `3` | seconds to wait for OpenRouter before the backup voice reads; `0` means only when it fails. Kokoro is always waited for |
 | `rawi.kokoro.voice` | `af_heart` | Kokoro's voice (Heart, Read Aloud's voice) |
@@ -83,3 +85,5 @@ All settings are under `rawi.*`. The main ones:
 - Finding finished replies in Claude Code's session files follows [Read Aloud for Claude Code](https://github.com/Abdalrhman-Attar/claude-voice) (MIT).
 - The local voice is [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) by hexgrad (Apache-2.0), in the files of [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx) (MIT). Rawi's text-to-phoneme step is ported from [kokoro-js](https://github.com/hexgrad/kokoro/tree/main/kokoro.js) (Apache-2.0) and uses eSpeak NG (GPL-3.0-or-later) through [phonemizer](https://github.com/xenova/phonemizer.js). Kokoro runs on [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
 - All third-party licences are in `THIRD-PARTY-NOTICES.md`, which comes with the extension.
+
+Rawi is an independent, unofficial project. It is not affiliated with or endorsed by Anthropic or OpenRouter.

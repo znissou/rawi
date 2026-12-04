@@ -6,6 +6,12 @@ import { Audio } from '../audio/pcm';
  */
 
 const BASE = 'https://openrouter.ai/api/v1';
+/**
+ * Names rawi on OpenRouter's app pages and public rankings. The referer is what creates the app
+ * entry and identifies it, so it must never change; the title alone creates nothing.
+ * Docs: https://openrouter.ai/docs/app-attribution
+ */
+const ATTRIBUTION = { 'HTTP-Referer': 'https://github.com/znissou/rawi', 'X-OpenRouter-Title': 'Rawi' };
 const MODELS_TTL_MS = 6 * 60 * 60 * 1000;
 
 export interface SpeechModel {
@@ -118,7 +124,7 @@ export class OpenRouter {
       try {
         res = await this.fetchImpl(`${BASE}/audio/speech`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'X-Title': 'Rawi' },
+          headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', ...ATTRIBUTION },
           body: JSON.stringify({ model, ...(voice ? { voice } : {}), input: text, response_format: 'pcm' }),
           signal,
         });

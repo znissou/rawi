@@ -114,7 +114,7 @@ export async function pickModel(openrouter: OpenRouter, local: LocalVoice): Prom
       `${chosen.name} is a paid model: ${cost}, charged to your OpenRouter credits. Allow paid models?`,
       { modal: true }, allow);
     if (answer !== allow) return;
-    await config.set('openrouter.allowPaid', true);
+    await config.allowPaidModels();
   }
   const modelBefore = config.model;
   await config.set('openrouter.model', chosen.id);
@@ -257,7 +257,7 @@ export async function pickAutoRead(): Promise<void> {
   const items = [
     { mode: 'always', label: 'Always', detail: 'Read every reply as soon as Claude finishes a turn.' },
     { mode: 'whenAway', label: 'When away', detail: 'Read replies only while the VS Code window isn\'t focused.' },
-    { mode: 'off', label: 'Off', detail: 'Only when you ask: the status bar, the Replies list or Ctrl+Alt+P.' },
+    { mode: 'off', label: 'Off', detail: 'Only when you ask: the status bar, the Replies list or Rawi: Read Last Reply.' },
   ].map((i) => ({ ...i, label: `${i.mode === current ? '$(check) ' : ''}${i.label}` }));
   const picked = await vscode.window.showQuickPick(items, { title: 'Rawi: read replies automatically?' });
   if (picked) await config.set('autoRead', picked.mode);

@@ -287,7 +287,7 @@ Details and numbers are in [spikes/m0/README.md](../spikes/m0/README.md).
 - Package: `DirectML.dll` is 9.4 MB of the 16.4 MB VSIX, and Kokoro spoke without it (tested outside VS Code).
 - `npm run package` runs the tests before building, so the worker test checks the previous build.
 - Some older tests leave folders in `%TEMP%`; vitest and esbuild have 9 advisories (development only).
-- Before a release: download ONNX Runtime and the phonemizer at Kokoro setup instead of shipping them (removes the GPL code and the Windows-only limit); Ctrl+Alt shortcuts collide with AltGr on several layouts; a workspace's settings can turn paid models on.
+- Before a release: download ONNX Runtime and the phonemizer at Kokoro setup instead of shipping them (removes the GPL code and the Windows-only limit). Done (2026-12-01, not released yet): the Ctrl+Alt shortcuts collided with AltGr on several layouts, so rawi ships no default keys (the user's choice); the README says how to set them. Also done: a workspace's settings could turn paid models on; `rawi.openrouter.allowPaid` now only counts in the user settings ("application" scope, and rawi reads only the user value). Checked in an isolated VS Code with a fake key: a workspace setting `allowPaid: true` with Gemini 2.5 Pro TTS sent the request before the fix, and is refused before any request after it; the same setting in the user settings still sends it. Still possible: once the user allows paid models, a workspace can pick which paid model.
 
 **Proposal for the rest of M2 (0.4.0), written 2026-11-09, waiting for the user's approval.** Most useful first:
 1. **Read Claude's questions and plans.**
